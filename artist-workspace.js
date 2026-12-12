@@ -1,5 +1,10 @@
 /* Artist workspace: uses the portal's authenticated API and existing record editors. */
 (() => {
+  function assetFolderButton(client) {
+    const match = String(client.notes || "").match(/^Artist assets\s*•\s*Google Drive[ \t]*(https:\/\/drive\.google\.com\/drive\/folders\/[\w-]{15,})[ \t]*$/m);
+    if (!match) return "";
+    return `<a class="button button-secondary" style="margin-top:10px" href="${match[1]}" target="_blank" rel="noopener noreferrer" aria-label="Open Asset Folder for ${e(client.name)} in a new tab">Open Asset Folder ↗</a>`;
+  }
   const tabs = ["Overview", "Tasks", "Events & tickets", "Socials", "Files", "Roadmap", "Meetings"];
   const cache = new Map();
   const profileLinks = { website: "Website", instagram: "Instagram", tiktok: "TikTok", youtube: "YouTube", spotify: "Spotify", appleMusic: "Apple Music" };
@@ -83,7 +88,7 @@
     const clientDetails = legacyTemplate.innerHTML;
     const profile = data.entries.find((item) => item.kind === "profile") || {};
     const photo = safeUrl(profile.photo) || photos[client.name.toLowerCase()];
-    host.innerHTML = `<button type="button" class="text-action workspace-back" data-back-to-roster>← All clients & projects</button><div class="artist-header">${photo ? `<img src="${e(photo)}" alt="${e(client.name)}" class="artist-portrait">` : `<span class="artist-avatar" aria-hidden="true">${e(client.name.slice(0, 1))}</span>`}<div><p class="eyebrow">${typeof isProjectClient === "function" && isProjectClient(client) ? "Project workspace" : "Artist workspace"}</p><h2>${e(client.name)}</h2><p>${e(typeof isProjectClient === "function" && isProjectClient(client) ? getProjectMetadata(client).format : client.category || "Talent")} · ${e(client.owner || "Assign a team member")}</p></div><span class="status-pill">${e(client.status)}</span></div>
+    host.innerHTML = `<button type="button" class="text-action workspace-back" data-back-to-roster>← All clients & projects</button><div class="artist-header">${photo ? `<img src="${e(photo)}" alt="${e(client.name)}" class="artist-portrait">` : `<span class="artist-avatar" aria-hidden="true">${e(client.name.slice(0, 1))}</span>`}<div><p class="eyebrow">${typeof isProjectClient === "function" && isProjectClient(client) ? "Project workspace" : "Artist workspace"}</p><h2>${e(client.name)}</h2><p>${e(typeof isProjectClient === "function" && isProjectClient(client) ? getProjectMetadata(client).format : client.category || "Talent")} · ${e(client.owner || "Assign a team member")}</p>${assetFolderButton(client)}</div><span class="status-pill">${e(client.status)}</span></div>
       <nav class="artist-tabs" aria-label="Artist profile sections">${tabs.map((tab, index) => `<button type="button" data-artist-tab="${index}" aria-current="${index === data.tab ? "page" : "false"}">${tab}</button>`).join("")}</nav>
       <p class="artist-message" role="status">${e(data.message || "")}</p><div data-artist-content></div><details data-artist-legacy ${data.tab === 0 ? "" : "hidden"}><summary>More client details</summary>${clientDetails}</details>`;
     const panel = host.querySelector("[data-artist-content]");
