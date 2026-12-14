@@ -88,7 +88,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || "playwright");
       let body = {};
       if (url.pathname.endsWith("auth-config")) body = { supabaseUrl: "https://auth.test", supabasePublishableKey: "test" };
       else if (url.searchParams.get("view") === "artist-workspace") body = { entries: [], aiReady: false };
-      else if (url.pathname.endsWith("notion-clients")) body = { clients: [{ id: "artist-1", name: "Bobby Outside", status: "Active", owner: "Maxwell", category: "Artist / Personality", nextAction: "Plan the next release campaign" }], actions: [], events: [], opportunities: [], source: { user: { email: "max@kijijimgmt.com", fullName: "Maxwell", owner: "Maxwell", isAdmin: true } } };
+      else if (url.pathname.endsWith("notion-clients")) body = { clients: [{ id: "artist-1", name: "Bobby Outside", status: "Active", owner: "Maxwell", category: "Artist / Personality", url: "https://www.notion.so/legacy-profile", notes: "Bobby Outside Podcast • Listening links\nPocket Casts: https://pca.st/example\nAmazon Music: https://music.amazon.com/podcasts/example\nCastbox: https://castbox.fm/vh/example\niHeartRadio: https://www.iheart.com/podcast/example/", nextAction: "Plan the next release campaign" }], actions: [], events: [], opportunities: [], source: { user: { email: "max@kijijimgmt.com", fullName: "Maxwell", owner: "Maxwell", isAdmin: true } } };
       return route.fulfill({ json: body });
     }
     const filename = url.pathname === "/" ? "client-portal.html" : url.pathname.slice(1);
@@ -102,6 +102,20 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || "playwright");
   await integrated.getByRole("heading", { name: "Client files & brand kit", exact: true }).waitFor();
   assert.equal(await integrated.getByRole("button", { name: "Marketing", exact: true }).count(), 0);
   await integrated.getByRole("button", { name: "Overview", exact: true }).click();
+  const podcast = integrated.getByRole("region", { name: "Listen to the Bobby Outside Podcast" });
+  await podcast.waitFor();
+  for (const [platform, url] of Object.entries({ "Pocket Casts": "https://pca.st/example", "Amazon Music": "https://music.amazon.com/podcasts/example", Castbox: "https://castbox.fm/vh/example", iHeartRadio: "https://www.iheart.com/podcast/example/" })) {
+    const link = podcast.getByRole("link", { name: `Listen on ${platform} (opens in a new tab)` });
+    assert.equal(await link.getAttribute("href"), url);
+    assert(await link.isVisible());
+  }
+  await integrated.getByText("More client details", { exact: true }).click();
+  assert.equal(await integrated.getByRole("link", { name: "Open in Notion", exact: true }).count(), 0);
+  await integrated.getByText("More client details", { exact: true }).click();
+  await integrated.setViewportSize({ width: 390, height: 844 });
+  assert(await podcast.isVisible());
+  assert(await integrated.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), "Podcast overview mobile overflow");
+  await integrated.setViewportSize({ width: 1440, height: 1000 });
   await integrated.screenshot({ path: "/tmp/kijiji-artist-integrated.png", fullPage: true });
   for (const member of ['Maxwell', 'Joe', 'Erik']) {
     await integrated.evaluate(member => {

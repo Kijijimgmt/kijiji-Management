@@ -1066,11 +1066,7 @@ const renderDetail = () => {
     </div>
 
     <p class="detail-notes">${escapeHtml(client.notes || "No notes added yet.")}</p>
-    ${
-      client.url
-        ? `<a class="button button-secondary notion-link" href="${escapeHtml(client.url)}" target="_blank" rel="noreferrer">Open in Notion</a>`
-        : ""
-    }
+
   `;
   window.renderArtistWorkspace?.(client, els.detail);
 };
@@ -1638,7 +1634,7 @@ const loadDashboard = async ({ fromAuth = false } = {}) => {
   window.refreshArtistWorkspace?.();
   state.isLoading = true;
   state.portalError = "";
-  setSourceBadge("loading", fromAuth ? "Verifying" : "Syncing Notion");
+  setSourceBadge("loading", fromAuth ? "Verifying" : "Syncing workspace");
 
   if (fromAuth) {
     showAccessPanel("Verifying your Kijiji session and loading your workspace...", "info");
