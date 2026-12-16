@@ -22,6 +22,21 @@ const date = (value) => {
 function normalizeEntry(body, dashboard, client) {
   const kind = body.kind;
   if (kind === "profile") return { kind, bio: text(body.bio), website: url(body.website), instagram: url(body.instagram), tiktok: url(body.tiktok), youtube: url(body.youtube), spotify: url(body.spotify), appleMusic: url(body.appleMusic), photo: url(body.photo) };
+  if (kind === "team-member") {
+    const mode = body.mode;
+    if (!["add", "edit", "archive"].includes(mode)) fail("Choose a valid team action.");
+    const memberId = text(body.memberId, 100);
+    if (mode !== "add" && !/^[a-f0-9-]{32,36}$/i.test(memberId)) fail("Choose an existing team member.");
+    if (mode === "archive") return { kind, mode, memberId };
+    const name = text(body.name, 120);
+    const role = text(body.role, 100);
+    const email = text(body.email, 254);
+    const phone = text(body.phone, 40);
+    if (!name || !role) fail("Enter the person's name and role.");
+    if (email && !/^[^\s@<>?#%,;:]+@[^\s@<>?#%,;:]+\.[^\s@<>?#%,;:]+$/.test(email)) fail("Enter a valid email address.");
+    if (phone && (!/^\+?[\d(). -]+$/.test(phone) || phone.replace(/\D/g, "").length < 7)) fail("Enter a phone number with at least seven digits.");
+    return { kind, mode, memberId: mode === "add" ? "" : memberId, name, role, organization: text(body.organization, 120), email, phone };
+  }
   if (kind === "meeting") {
     if (!["draft", "recap"].includes(body.mode)) fail("Choose a meeting draft or recap.");
     const zoomUrl = url(body.zoomUrl);
@@ -101,7 +116,13 @@ async function handleArtistWorkspace({ request, identity, client, dashboard, not
     if (!content) fail("No draft was returned. Please try again.", 502);
     return { content };
   }
-  const entry = { ...normalizeEntry(body, dashboard, client), createdAt: new Date().toISOString(), author: identity.fullName };
+  const normalized = normalizeEntry(body, dashboard, client);
+  if (normalized.kind === "team-member" && normalized.mode !== "add") {
+    const entries = await readEntries(notionRequest, client.id);
+    const current = entries.find((item) => item.kind === "team-member" && (item.memberId || item.id) === normalized.memberId);
+    if (!current || current.mode === "archive") fail("That team member is no longer on this client profile.", 404);
+  }
+  const entry = { ...normalized, createdAt: new Date().toISOString(), author: identity.fullName };
   const serialized = JSON.stringify(entry);
   const rich_text = serialized.match(/[\s\S]{1,1800}/g).map((content) => ({ type: "text", text: { content } }));
   const result = await notionRequest(`/blocks/${client.id}/children`, { method: "PATCH", body: JSON.stringify({ children: [{ object: "block", type: "code", code: { language: "json", caption: [{ type: "text", text: { content: MARKER } }], rich_text } }] }) });
