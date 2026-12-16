@@ -184,3 +184,18 @@ html[data-theme="dark"] .button-primary{color:#20241f}
  .document-actions label,.document-actions input,.document-actions select { width:100%; min-width:0; box-sizing:border-box; }
  .document-actions>button { grid-column:1/-1; width:100%; }
 }
+
+/* Client profile: keep contacts visible and the shared team directory scannable. */
+.artist-contact-card { margin-block: 0 18px; }
+.artist-contact-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 180px),1fr)); gap: 12px 20px; margin: 0; }
+.artist-contact-grid > div { min-width: 0; }
+.artist-contact-grid dt { font-size: .8rem; margin-bottom: 4px; }
+.artist-contact-grid dd { font-weight: 650; margin: 0; overflow-wrap: anywhere; }
+.artist-contact-card a, .artist-team-card a { text-decoration: underline; overflow-wrap: anywhere; }
+.artist-contact-empty { opacity: .76; font-weight: 400; }
+.artist-team-card .artist-section-head p { margin: .35rem 0; }
+.artist-team-card .artist-form { margin-block: 14px; }
+.artist-team-person { border-top: 1px solid color-mix(in srgb,currentColor 18%,transparent); padding: 13px 0; display:flex; flex-wrap:wrap; gap: 8px 18px; justify-content:space-between; }
+.artist-team-person p { margin: 3px 0; }
+.artist-team-links { display:flex; flex-wrap:wrap; gap: 5px 16px; }
+.artist-team-person > div:first-child { min-width:0; }
