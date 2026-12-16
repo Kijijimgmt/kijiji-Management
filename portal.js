@@ -364,9 +364,9 @@ const applyRoleUi = () => {
 };
 
 const viewTitles = {
-  "my-work": "Home",
+  "my-work": "Today",
   overview: "Team pulse",
-  clients: "Clients",
+  clients: "Roster",
   projects: "Projects",
   work: "Tasks",
   opportunities: "Opportunities",
@@ -1489,14 +1489,14 @@ const renderNotifications = () => {
 };
 
 const tourSteps = [
-  { eyebrow: "Your day", title: "Start on Home", description: "See tasks needing attention and upcoming commitments. Choose My work to focus on your assignments. The industry brief and team Zoom link are here too.", selector: ".home-heading", hash: "my-work" },
-  { eyebrow: "Clients", title: "One place for each client", description: "Open a profile for their overview, roadmap, tasks, events, socials, files and meetings. Company & production projects is linked below the roster.", selector: "#clients", hash: "clients" },
+  { eyebrow: "Your day", title: "Start on Today", description: "See tasks needing attention and upcoming commitments. Choose My work to focus on your assignments. The industry brief and team Zoom link are here too.", selector: ".home-heading", hash: "my-work" },
+  { eyebrow: "Clients", title: "One place for each client", description: "Open a profile for their overview, roadmap, tasks, events, socials, files and meetings. Open Projects in the Talent section for the production slate.", selector: "#clients", hash: "clients" },
   { eyebrow: "Tasks", title: "Make the next action clear", description: "Open or add a task with a client, owner and due date. Attach the relevant contract or file. Use Needs Approval for a decision and Done when finished.", selector: "#actions", hash: "work" },
   { eyebrow: "Opportunities", title: "Track what Kijiji is pursuing", description: "Keep pitches, inquiries and deals here, separate from tasks. Open an opportunity to update its owner, stage and next action. Switch between pipeline and list views.", selector: "#opportunities", hash: "opportunities" },
   { eyebrow: "Calendar", title: "Check commitments and sync status", description: "Filter by client and check the last successful Google sync. Google events open for viewing; adding to a client’s calendar requires editing permission and setup. Internal Kijiji dates stay separate.", selector: "#calendar", hash: "calendar" },
-  { eyebrow: "Files", title: "Find the right document", description: "Under More → Files, open Team Templates, Client Files or Project Files. Preview a document, choose a download format, or use a template to create a separate client copy. Tasks can link to these files.", selector: "#files", hash: "files" },
-  { eyebrow: "Intake & reports", title: "Review what clients tell us", description: "Under More → Intake & reports, review Jotform answers and open the client’s shared strategy. The latest industry brief is on Home; earlier issues stay here.", selector: "#reports", hash: "reports" },
-  { eyebrow: "You’re ready", title: "Help is always nearby", description: "Replay this tour from More → Help & onboarding. Check the bell for team updates and use Account to choose your appearance. Start each day on Home.", selector: ".nav-more", hash: "my-work" }
+  { eyebrow: "Files", title: "Find the right document", description: "In Files, open Team Templates, Client Files or Project Files. Preview a document, choose a download format, or use a template to create a separate client copy. Tasks can link to these files.", selector: "#files", hash: "files" },
+  { eyebrow: "Intake & reports", title: "Review what clients tell us", description: "In Intake & reports, review Jotform answers and open the client’s shared strategy. The latest industry brief is on Today; earlier issues stay here.", selector: "#reports", hash: "reports" },
+  { eyebrow: "You’re ready", title: "Help is always nearby", description: "Replay this tour from Help. Check the bell for team updates and use Account to choose your appearance. Start each day on Today.", selector: "[data-nav-icon=help]", hash: "my-work" }
 ];
 
 const getTourStorageKey = () => `kijiji-dashboard-tour-v4:${state.teamUser?.email || "team"}`;

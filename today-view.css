@@ -1,0 +1,81 @@
+#my-work[data-kijiji-today] {--kt-card:#19191b;--kt-deep:#111113;--kt-edge:#39393c;--kt-text:#f6f4ee;--kt-muted:#c0beb8;--kt-accent:#f7bb7b;color:var(--kt-text);background:var(--kt-deep);padding:clamp(14px,2.4vw,34px);border:1px solid var(--kt-edge);border-radius:20px;min-width:0}
+#my-work[data-kijiji-today] :is(h2,h3,h4,strong,a) {color:var(--kt-text)}
+#my-work[data-kijiji-today] :is(.eyebrow,.kt-spot-meta span) {color:var(--kt-accent)}
+#my-work[data-kijiji-today] .home-heading {margin-bottom:22px;align-items:start}
+#my-work[data-kijiji-today] .home-heading h2 {font-size:clamp(2rem,4vw,3.6rem);letter-spacing:-.055em;line-height:1.02}
+#my-work[data-kijiji-today] .home-heading p:not(.eyebrow), #my-work[data-kijiji-today] :is(.kt-profile p,.kt-empty,.kt-sync,.kt-spotlight p:not(.eyebrow),.kt-filters span,.executive-copy span,.executive-meta small,.executive-meta span) {color:var(--kt-muted)}
+.kt-spotlight,.kt-panel,.kt-roster-card,.kt-filters button {background:var(--kt-card);border:1px solid var(--kt-edge);border-radius:14px;min-width:0}
+.kt-spotlight {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px;padding:clamp(18px,3vw,32px);border-left:3px solid var(--kt-accent);background:linear-gradient(115deg,#262220,#18181b 68%)}
+.kt-spotlight h3 {font-size:clamp(1.55rem,3vw,2.45rem);letter-spacing:-.04em;margin:6px 0 8px}
+.kt-spotlight p,.kt-profile p {margin:5px 0 0;font-size:.9rem}
+.kt-spot-meta {display:grid;gap:7px;align-items:start}
+.kt-spot-meta span {font-size:.82rem;font-weight:650}
+.kt-sync {font-size:.84rem;margin:9px 0 21px}
+.kt-panel {padding:clamp(14px,2vw,24px);margin:0 0 18px}
+.kt-panel-head {display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin:0 0 14px}
+.kt-panel-head h3 {margin:0;font-size:1.35rem;letter-spacing:-.025em}
+.kt-filters {display:grid;gap:9px;grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:16px}
+.kt-filters button {padding:12px;display:flex;align-items:center;justify-content:space-between;gap:6px;text-align:left;font:inherit;cursor:pointer;color:var(--kt-text)}
+.kt-filters button[aria-pressed=true] {border-color:var(--kt-accent);box-shadow:inset 0 -2px var(--kt-accent)}
+.kt-filters strong {font-size:1.3rem}
+.kt-queue .executive-row {padding:12px 5px;border-top:1px solid var(--kt-edge);text-align:left}
+.kt-queue .executive-meta {display:grid!important;min-width:0;gap:4px}
+.kt-queue .executive-copy {min-width:0;overflow-wrap:anywhere}
+.kt-roster {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.kt-roster-card {display:grid;align-content:start;justify-items:start;gap:12px;padding:14px}
+.kt-profile {display:flex;align-items:center;gap:10px;min-width:0}
+.kt-profile .artist-roster-portrait,.kt-profile .home-avatar {width:42px;height:42px;object-fit:cover;border-radius:9px;flex:none}
+.kt-profile h4 {font-size:1rem;margin:0}
+#my-work[data-kijiji-today] .kt-action,#my-work[data-kijiji-today] .kt-listen a {font:inherit;font-size:.85rem;background:#222225;border:1px solid var(--kt-edge);padding:8px 10px;border-radius:8px;text-decoration:none;display:inline-flex;align-items:center;cursor:pointer;min-height:42px;color:var(--kt-text)}
+.kt-listen {display:flex;flex-wrap:wrap;gap:5px}
+#my-work[data-kijiji-today] :is(button,a,select):focus-visible {outline:2px solid var(--kt-accent);outline-offset:3px}
+#my-work[data-kijiji-today] [hidden] {display:none!important}
+@media(max-width:530px) {.kt-filters{grid-template-columns:1fr}.kt-filters button{padding:9px 12px}.kt-spotlight{gap:14px}.kt-queue .executive-row{grid-template-columns:1fr;display:grid;gap:4px}}
+
+/* One navigation and content hierarchy across the portal, in either team theme. */
+.kijiji-workspace {padding:0}
+.kijiji-workspace .portal-shell {grid-template-columns:208px minmax(0,1fr)}
+.kijiji-workspace .portal-sidebar {width:auto;overflow:auto;padding:24px 15px;gap:18px}
+.kijiji-workspace .portal-brand {margin:0 0 16px}
+.kijiji-workspace .kijiji-rail,.kijiji-workspace .rail-group {display:grid;gap:3px}
+.kijiji-workspace .rail-group {margin-top:12px}
+.kijiji-workspace .rail-label {color:var(--muted);font-size:.65rem;text-transform:uppercase;letter-spacing:.15em;padding:0 10px 6px}
+.kijiji-workspace .kijiji-rail a {display:flex;align-items:center;gap:10px;min-height:42px;padding:8px 11px;line-height:1.2;font-size:.85rem}
+.kijiji-workspace .kijiji-rail a::before {content:"";width:14px;height:14px;border:1px solid currentColor;border-radius:4px;flex:none;opacity:.65}
+.kijiji-workspace .kijiji-rail :is([data-nav-icon=today],[data-nav-icon=roster],[data-nav-icon=help])::before {border-radius:50%}
+.kijiji-workspace .kijiji-rail a.is-active {background:color-mix(in srgb,var(--orange) 15%,var(--espresso));color:var(--orange);font-weight:800;box-shadow:inset 2px 0 var(--orange)}
+.kijiji-workspace .portal-main {padding-inline:clamp(16px,3vw,42px)}
+.kijiji-workspace .portal-topbar {min-height:64px;margin-bottom:20px;padding-block:12px}
+.kijiji-workspace .portal-topbar h1 {font:700 .92rem var(--sans,sans-serif)}
+.kijiji-workspace .dashboard-content {width:min(1320px,100%);margin-inline:auto}
+.kijiji-workspace .dashboard-content :is(.portal-section,.command-panel,.action-panel,.approval-panel,.detail-panel,.work-intro) {border:1px solid var(--line);border-radius:16px;min-width:0}
+.kijiji-workspace .dashboard-content :is(.section-header,.work-intro) {padding:clamp(16px,2.7vw,30px)}
+.kijiji-workspace .dashboard-content :is(.section-header,.work-intro) h2 {font-size:clamp(1.55rem,3vw,2.3rem);line-height:1.08;letter-spacing:-.04em}
+.kijiji-workspace .dashboard-content :is(.section-header,.work-intro) p:not(.eyebrow) {max-width:60ch}
+.kijiji-workspace .client-roster {gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}
+.kijiji-workspace .client-roster .client-card {border-radius:12px}
+.kijiji-workspace #my-work[data-kijiji-today] {--kt-card:var(--espresso);--kt-deep:var(--black);--kt-edge:var(--line);--kt-text:var(--white);--kt-muted:var(--muted);--kt-accent:var(--orange);padding:0;border:0;background:transparent}
+.kijiji-workspace #my-work[data-kijiji-today] .kt-masthead {display:block;text-align:center;margin:clamp(20px,5vh,48px) auto 28px}
+.kijiji-workspace .kt-masthead h2 {margin:8px 0 10px}
+.kijiji-workspace .kt-shortcuts {display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:18px}
+.kijiji-workspace #my-work[data-kijiji-today] :is(.kt-action,.kt-listen a) {background:var(--kt-card);color:var(--kt-text)}
+.kijiji-workspace .kt-spotlight {display:grid;grid-template-columns:minmax(180px,.75fr) minmax(0,1.25fr);padding:0;gap:0;overflow:hidden;border-left:1px solid var(--kt-edge);background:var(--kt-card)}
+.kijiji-workspace .kt-stage-art {min-height:220px;background:linear-gradient(145deg,#10101133,#17101488),url("assets/creative-light-director.jpg") center 39% / cover no-repeat,#2d231f}
+.kijiji-workspace .kt-stage-body {padding:clamp(16px,3vw,30px);min-width:0;align-self:center;overflow-wrap:anywhere}
+.kijiji-workspace .kt-stage-top {display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+.kijiji-workspace .kt-confirmed {color:var(--kt-accent);border:1px solid currentColor;border-radius:20px;padding:4px 9px;font-size:.72rem}
+.kijiji-workspace .kt-stage-facts {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,112px),1fr));gap:8px;margin:16px 0}
+.kijiji-workspace .kt-stage-facts div {padding:10px 11px;border:1px solid var(--kt-edge);border-radius:8px}
+.kijiji-workspace .kt-stage-facts :is(small,strong) {display:block}
+.kijiji-workspace .kt-stage-facts small {color:var(--kt-muted);margin-bottom:4px}
+.kijiji-workspace .kt-stage-body .kt-action {margin-top:12px}
+@media(max-width:760px) {
+ .kijiji-workspace .portal-sidebar {padding:11px 14px 7px;overflow:visible}
+ .kijiji-workspace .portal-brand {margin:0 0 7px}
+ .kijiji-workspace .kijiji-rail {display:flex;gap:6px;overflow-x:auto;padding:4px 2px 6px;scroll-padding:2px}
+ .kijiji-workspace .rail-group {display:contents}
+ .kijiji-workspace .rail-label {display:none}
+ .kijiji-workspace .kijiji-rail a {white-space:nowrap;min-width:max-content;padding-inline:10px}
+ .kijiji-workspace .kt-spotlight {grid-template-columns:1fr}
+ .kijiji-workspace .kt-stage-art {min-height:128px;background-position:center 43%}
+}
