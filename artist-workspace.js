@@ -36,6 +36,44 @@
     });
     return links.length ? `<section class="artist-section" aria-labelledby="bobby-podcast-links-title"><h3 id="bobby-podcast-links-title">Listen to the Bobby Outside Podcast</h3><div class="meeting-actions">${links.join("")}</div></section>` : "";
   }
+  function contactLink(type, value) {
+    const label = String(value || "").trim();
+    if (!label) return '<span class="artist-contact-empty">Not added</span>';
+    if (type === "email" && /^[^\s@<>?#%,;:]+@[^\s@<>?#%,;:]+\.[^\s@<>?#%,;:]+$/.test(label)) return `<a href="mailto:${e(encodeURIComponent(label).replace(/%40/g, "@"))}">${e(label)}</a>`;
+    if (type === "phone" && /^\+?[\d(). -]+$/.test(label)) {
+      const dial = label.replace(/[^\d+]/g, "");
+      if (dial.replace(/\D/g,"").length >= 7) return `<a href="tel:${e(dial)}">${e(label)}</a>`;
+    }
+    return e(label);
+  }
+  function contacts(client, profile) {
+    const website = safeUrl(profile.website);
+    const canEdit = typeof isAdminUser === "function" && isAdminUser();
+    return `<section class="artist-section artist-contact-card" aria-label="Client contact">
+      <div class="artist-section-head"><h3>Client contact</h3>${canEdit ? `<button class="button button-secondary" type="button" data-edit-client="${e(client.id)}">Edit contact details</button>` : ""}</div>
+      <dl class="artist-contact-grid"><div><dt>Email</dt><dd>${contactLink("email", client.email)}</dd></div><div><dt>Phone</dt><dd>${contactLink("phone", client.phone)}</dd></div><div><dt>Kijiji point person</dt><dd>${e(client.owner || "Not assigned")}</dd></div>${website ? `<div><dt>Website</dt><dd><a href="${e(website)}" target="_blank" rel="noopener noreferrer">${e(new URL(website).hostname)} ↗</a></dd></div>` : ""}</dl>
+    </section>`;
+  }
+  function teamMembers(entries) {
+    const seen = new Set();
+    return entries.filter(item => {
+      if (item.kind !== "team-member") return false;
+      const id = item.memberId || item.id;
+      if (!id || seen.has(id)) return false;
+      seen.add(id);
+      return item.mode !== "archive";
+    }).sort((a,b) => a.name.localeCompare(b.name));
+  }
+  function renderTeam(client, data) {
+    const members = teamMembers(data.entries);
+    const editor = data.teamEditor && (data.teamEditor === "new" ? {} : members.find(item => (item.memberId || item.id) === data.teamEditor));
+    const disabled = data.loading || Boolean(data.error) || data.busy ? "disabled" : "";
+    return `<section class="artist-section artist-team-card" aria-label="Client team">
+      <div class="artist-section-head"><div><h3>Client team</h3><p>People working with ${e(client.name)}. Adding someone here does not invite them or give them access.</p></div><button class="button button-primary" type="button" data-team-edit="new" ${disabled}>Add team member</button></div>
+      ${editor ? `<form data-artist-form="team-member" class="artist-form"><input type="hidden" name="mode" value="${editor.name ? "edit" : "add"}"><input type="hidden" name="memberId" value="${e(editor.memberId || editor.id)}">${input("name", "Name", editor.name, "text", 'required maxlength="120"')}${input("role", "Role", editor.role, "text", 'required maxlength="100" placeholder="e.g. Publicist"')}${input("organization", "Organization (optional)", editor.organization, "text", 'maxlength="120"')}${input("email", "Work email (optional)", editor.email, "email", 'maxlength="254"')}${input("phone", "Work phone (optional)", editor.phone, "tel", 'maxlength="40"')}<div class="artist-wide meeting-actions"><button class="button button-primary" type="submit">Save team member</button><button class="button button-secondary" type="button" data-team-cancel>Cancel</button></div></form>` : ""}
+      ${members.map(item => `<article class="artist-team-person"><div><strong>${e(item.name)}</strong><p>${e(item.role)}${item.organization ? " · " + e(item.organization) : ""}</p><div class="artist-team-links">${item.email ? contactLink("email", item.email) : ""}${item.phone ? contactLink("phone", item.phone) : ""}</div></div><div class="meeting-actions"><button class="text-action" type="button" data-team-edit="${e(item.memberId || item.id)}" aria-label="Edit ${e(item.name)}" ${disabled}>Edit</button><button class="text-action" type="button" data-team-archive="${e(item.memberId || item.id)}" aria-label="Archive ${e(item.name)}" ${disabled}>Archive</button></div></article>`).join("") || (!data.loading && !data.error ? empty("No team members logged yet.") : "")}
+    </section>`;
+  }
   const todayValue = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
   const input = (name, label, value = "", type = "text", extra = "") => `<label>${label}<input name="${name}" type="${type}" value="${e(value)}" ${extra}></label>`;
   const area = (name, label, value = "", max = 4000) => `<label class="artist-wide">${label}<textarea name="${name}" rows="5" maxlength="${max}">${e(value)}</textarea></label>`;
@@ -111,7 +149,7 @@
     const profile = data.entries.find((item) => item.kind === "profile") || {};
     const photo = safeUrl(profile.photo) || photos[client.name.toLowerCase()];
     host.innerHTML = `<button type="button" class="text-action workspace-back" data-back-to-roster>← All clients & projects</button><div class="artist-header">${photo ? `<img src="${e(photo)}" alt="${e(client.name)}" class="artist-portrait">` : `<span class="artist-avatar" aria-hidden="true">${e(client.name.slice(0, 1))}</span>`}<div><p class="eyebrow">${typeof isProjectClient === "function" && isProjectClient(client) ? "Project workspace" : "Artist workspace"}</p><h2>${e(client.name)}</h2><p>${e(typeof isProjectClient === "function" && isProjectClient(client) ? getProjectMetadata(client).format : client.category || "Talent")} · ${e(client.owner || "Assign a team member")}</p>${assetFolderButton(client)}</div><span class="status-pill">${e(client.status)}</span></div>
-      <nav class="artist-tabs" aria-label="Artist profile sections">${tabs.map((tab, index) => `<button type="button" data-artist-tab="${index}" aria-current="${index === data.tab ? "page" : "false"}">${tab}</button>`).join("")}</nav>
+      ${contacts(client, profile)}<nav class="artist-tabs" aria-label="Artist profile sections">${tabs.map((tab, index) => `<button type="button" data-artist-tab="${index}" aria-current="${index === data.tab ? "page" : "false"}">${tab}</button>`).join("")}</nav>
       <p class="artist-message" role="status">${e(data.message || "")}</p><div data-artist-content></div><details data-artist-legacy ${data.tab === 0 ? "" : "hidden"}><summary>More client details</summary>${clientDetails}</details>`;
     const panel = host.querySelector("[data-artist-content]");
     const tasks = getRelated(state.actions, client.id).sort((a,b) => (a.dueDate || "9999").localeCompare(b.dueDate || "9999") || String(a.title).localeCompare(String(b.title)));
@@ -120,7 +158,7 @@
     const stats = data.entries.filter((item) => item.kind === "social").sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt));
     const tickets = data.entries.filter((item) => item.kind === "tickets").sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt));
     if (data.tab === 0) {
-      panel.innerHTML = `${podcastListeningSection(client)}${typeof renderProjectSummary === "function" ? renderProjectSummary(client) : ""}<div class="artist-metrics">${metric("Open tasks", tasks.filter((t) => !isComplete(t)).length)}${metric("Linked events", events.length)}${metric("Shared files", state.documentsError && !state.documentsLoaded ? null : files.length)}</div><section class="artist-section"><h3>Current priority</h3><p>${e(getClientNextStep(client))}</p><div class="artist-section-head"><h3>Next actions</h3><button class="text-action" type="button" data-overview-roadmap>Open roadmap →</button></div>${tasks.filter(t => !isComplete(t)).slice(0,3).map(taskRow).join("") || empty("No open tasks. Add the next agreed action.")}<details class="artist-bio"><summary>About ${e(client.name)} & official links</summary><p class="artist-prewrap">${e(profile.bio || "Add a short bio and official links so the team has a shared starting point.")}</p><div class="artist-links">${Object.keys(profileLinks).filter((name) => safeUrl(profile[name])).map((name) => `<a href="${e(profile[name])}" target="_blank" rel="noopener noreferrer">${profileLinks[name]} ↗</a>`).join("")}</div></details></section>${typeof renderWriterProjects === "function" ? renderWriterProjects(client) : ""}${form("profile", "Edit bio, photo & official links", area("bio", "Artist bio", profile.bio) + input("photo", "Photo URL (https)", profile.photo, "url") + Object.keys(profileLinks).map((name) => input(name, profileLinks[name] + " URL", profile[name], "url")).join(""))}`;
+      panel.innerHTML = `${renderTeam(client, data)}${podcastListeningSection(client)}${typeof renderProjectSummary === "function" ? renderProjectSummary(client) : ""}<div class="artist-metrics">${metric("Open tasks", tasks.filter((t) => !isComplete(t)).length)}${metric("Linked events", events.length)}${metric("Shared files", state.documentsError && !state.documentsLoaded ? null : files.length)}</div><section class="artist-section"><h3>Current priority</h3><p>${e(getClientNextStep(client))}</p><div class="artist-section-head"><h3>Next actions</h3><button class="text-action" type="button" data-overview-roadmap>Open roadmap →</button></div>${tasks.filter(t => !isComplete(t)).slice(0,3).map(taskRow).join("") || empty("No open tasks. Add the next agreed action.")}<details class="artist-bio"><summary>About ${e(client.name)} & official links</summary><p class="artist-prewrap">${e(profile.bio || "Add a short bio and official links so the team has a shared starting point.")}</p><div class="artist-links">${Object.keys(profileLinks).filter((name) => safeUrl(profile[name])).map((name) => `<a href="${e(profile[name])}" target="_blank" rel="noopener noreferrer">${profileLinks[name]} ↗</a>`).join("")}</div></details></section>${typeof renderWriterProjects === "function" ? renderWriterProjects(client) : ""}${form("profile", "Edit bio, photo & official links", area("bio", "Artist bio", profile.bio) + input("photo", "Photo URL (https)", profile.photo, "url") + Object.keys(profileLinks).map((name) => input(name, profileLinks[name] + " URL", profile[name], "url")).join(""))}`;
     } else if (data.tab === 1) {
       const owners = [...new Set(tasks.map(t => t.owner || "Unassigned"))];
       panel.innerHTML = `<div class="artist-section-head"><h3>Client tasks</h3><button class="button button-primary" data-roadmap-add-task="${e(client.id)}">Add task</button></div><div class="artist-task-filters"><label>Owner<select data-task-owner><option value="">Everyone</option>${owners.map(owner => `<option ${data.taskOwner === owner ? "selected" : ""}>${e(owner)}</option>`).join("")}</select></label><label>Status<select data-task-status>${["Open", "All", "Done", "Waiting"].map(status => `<option ${status === (data.taskStatus || "Open") ? "selected" : ""}>${status}</option>`).join("")}</select></label></div><div data-artist-task-list>${tasks.filter(t => (!data.taskOwner || (t.owner || "Unassigned") === data.taskOwner) && ((data.taskStatus || "Open") === "All" || (data.taskStatus || "Open") === "Open" && !isComplete(t) || data.taskStatus === "Done" && isComplete(t) || data.taskStatus === "Waiting" && /waiting/i.test(t.status))).map(taskRow).join("") || empty("No tasks match these filters.")}</div>`;
@@ -142,6 +180,27 @@
       const notice = document.createElement("p"); notice.className = "artist-notice"; notice.textContent = data.loading ? "Loading shared artist profile…" : data.error; panel.prepend(notice);
       if (data.error) { const retry = document.createElement("button"); retry.type = "button"; retry.textContent = "Retry loading"; retry.className = "button button-secondary"; retry.onclick = () => { data.error = ""; data.loading = true; data.requested = false; render(client, host); }; notice.append(" ", retry); }
     }
+    panel.querySelectorAll("[data-team-edit]").forEach(button => { button.onclick = () => {
+      if (data.teamEditor && data.forms["team-member"] && !window.confirm("Discard unsaved changes to this team member?")) return;
+      delete data.forms["team-member"]; data.teamEditor = button.dataset.teamEdit; data.message = ""; render(client, host);
+      host.querySelector('[data-artist-form="team-member"] [name="name"]')?.focus();
+    }; });
+    panel.querySelector("[data-team-cancel]")?.addEventListener("click", () => {
+      delete data.forms["team-member"]; delete data.teamEditor; render(client, host);
+    });
+    panel.querySelectorAll("[data-team-archive]").forEach(button => { button.onclick = async () => {
+      const id = button.dataset.teamArchive;
+      const member = teamMembers(data.entries).find(item => (item.memberId || item.id) === id);
+      if (!member || data.busy || !window.confirm("Archive " + member.name + " from this client’s team?")) return;
+      data.busy = true; data.message = "Archiving…"; render(client, host);
+      try {
+        const result = await api(client.id, { kind: "team-member", mode: "archive", memberId: id });
+        data.entries.unshift(result.entry);
+        if (data.teamEditor === id) { delete data.teamEditor; delete data.forms["team-member"]; }
+        data.message = "Team member archived.";
+      } catch (error) { data.message = error.message; }
+      finally { data.busy = false; if (cache.get(key) === data && state.selectedClientId === client.id) render(client, host); }
+    }; });
     panel.querySelectorAll("form").forEach((f) => {
       const saved = data.forms[f.dataset.artistForm];
       if (saved) { Object.entries(saved).forEach(([name, value]) => { if (f.elements[name]) f.elements[name].value = value; }); if (f.closest("details")) f.closest("details").open = true; }
@@ -154,7 +213,7 @@
         if (body.kind === "meeting") body.mode = event.submitter?.value || "draft";
         data.forms[body.kind] = Object.fromEntries(new FormData(f));
         data.busy = true; data.message = "Saving…"; render(client, host);
-        try { const result = await api(client.id, body); data.entries.unshift(result.entry); delete data.forms[body.kind]; data.message = "Saved to the shared client profile."; }
+        try { const result = await api(client.id, body); data.entries.unshift(result.entry); delete data.forms[body.kind]; if (body.kind === "team-member") delete data.teamEditor; data.message = body.kind === "team-member" ? "Team member saved." : "Saved to the shared client profile."; }
         catch (error) { data.message = error.message; }
         finally { data.busy = false; if (cache.get(key) === data && state.selectedClientId === client.id) render(client, host); }
       };
