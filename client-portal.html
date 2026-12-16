@@ -36,6 +36,7 @@
     </script>
     <link rel="stylesheet" href="portal.css?v=20261111-home-brief" />
   <link rel="stylesheet" href="workspace-design.css?v=20261122-organized-mobile">
+    <link rel="stylesheet" href="today-view.css?v=20261216">
 </head>
   <body>
     <a class="skip-link" href="#portal-main">Skip to dashboard content</a>
@@ -45,18 +46,18 @@
           <img src="assets/kijiji-logo.png" alt="Kijiji Management" />
         </a>
         <nav class="portal-nav">
-          <a class="is-active" href="#my-work" aria-current="page">Home</a>
-          <a href="#clients">Clients</a>
-          <a href="#work">Tasks</a>
-          <a href="#opportunities">Opportunities</a>
+          <a class="is-active" href="#my-work" aria-current="page">Today</a>
+          <a href="#clients">Roster</a>
           <a href="#calendar">Calendar</a>
+          <a href="#files">Files</a>
 
 
 
           <details class="nav-more">
             <summary role="button" aria-haspopup="true" aria-expanded="false">More</summary>
             <div>
-              <a href="#files">Files</a>
+              <a href="#work">Tasks</a>
+              <a href="#opportunities">Opportunities</a>
               <a href="#reports">Intake &amp; reports</a>
               <a href="#guidance">Help &amp; onboarding</a>
             </div>
@@ -130,28 +131,31 @@
         </section>
 
         <div class="dashboard-content" data-dashboard-content hidden>
-<section class="my-work-section compact-home" id="my-work" aria-labelledby="my-work-title" data-portal-view="my-work">
-  <div class="home-heading"><div><p class="eyebrow" data-my-work-eyebrow>Your daily rundown</p><h2 id="my-work-title" data-my-work-title>Welcome back.</h2><p data-my-work-subtitle>Here’s what needs your attention, what’s coming up, and what’s happening in the industry.</p></div><button class="button button-primary" type="button" data-open-action-form data-requires-access>Add task</button></div>
-    <section class="home-card home-schedule-strip" aria-labelledby="today-schedule-title"><header><h3 id="today-schedule-title">Upcoming commitments</h3><a href="#calendar" class="text-action">Calendar →</a></header><div data-home-schedule></div><p data-home-calendar-status class="home-service-status" role="status"></p></section>
-  <div class="home-stats">
-    <a href="#work" data-home-work-filter="open"><span>Open tasks</span><strong data-home-open>-</strong></a>
-    <a href="#work" data-home-work-filter="setup"><span>Need owner or date</span><strong data-home-setup>-</strong></a>
-    <a href="#decisions"><span>Needs approval</span><strong data-my-work-deals>-</strong></a>
+<section class="my-work-section compact-home" id="my-work" aria-labelledby="my-work-title" data-portal-view="my-work" data-kijiji-today>
+  <div class="home-heading"><div><p class="eyebrow">Kijiji team portal</p><h2 id="my-work-title">Today</h2><p>What’s confirmed, what needs a decision, and what’s next for the roster.</p></div><button class="button button-primary" type="button" data-open-action-form data-requires-access>Add task</button></div>
+  <section class="kt-spotlight" aria-label="Next confirmed commitment" data-today-spotlight></section>
+  <p class="kt-sync" data-today-sync></p>
+  <section class="kt-panel" aria-labelledby="kt-attention"><header class="kt-panel-head"><h3 id="kt-attention">Needs attention</h3><label class="home-owner-label"><span class="sr-only">Filter by owner</span><select data-home-owner aria-label="Filter by owner"><option value="">Team work</option><option value="me">My work</option><option>Maxwell</option><option>Joe</option><option>Erik</option><option>Emad</option><option value="unassigned">Unassigned</option></select></label></header>
+    <div class="kt-filters" aria-label="Attention filters">
+      <button type="button" data-today-filter="due" aria-pressed="true"><span>Due this week</span><strong data-today-count>—</strong></button>
+      <button type="button" data-today-filter="decision" aria-pressed="false"><span>Waiting on a decision</span><strong data-today-count>—</strong></button>
+      <button type="button" data-today-filter="blocked" aria-pressed="false"><span>Blocked</span><strong data-today-count>—</strong></button>
+    </div>
+    <h4 data-today-queue-title aria-live="polite">Due this week</h4>
+    <div class="kt-queue" data-today-queue></div>
+    <a href="#work">Open all tasks</a>
+  </section>
+  <section class="kt-panel" aria-labelledby="kt-roster-title"><header class="kt-panel-head"><h3 id="kt-roster-title">Roster</h3><a href="#clients">View roster</a></header><div class="kt-roster" data-today-roster></div></section>
+  <div hidden>
+    <span data-my-work-eyebrow></span><span data-my-work-title></span><span data-my-work-subtitle></span>
+    <span data-home-open></span><span data-home-setup></span><span data-my-work-deals></span>
+    <div data-my-work-action-list></div><div data-home-clients></div><div data-home-schedule></div><div data-home-calendar-status></div><div data-home-opportunities></div><div data-my-work-deal-list></div><div data-home-milestone></div>
+    <span data-user-badge></span><div data-daily-priority></div><span data-my-work-tasks></span><span data-my-work-events></span><span data-my-work-blockers></span><div data-client-health-strip></div><div data-booking-snapshot></div><div data-my-work-watch-list></div><div data-recent-files></div>
   </div>
-  <div class="home-columns"><div class="home-primary">
-    <section class="home-card" id="attention" aria-labelledby="attention-title"><header><div><h3 id="attention-title">Next actions</h3><p>The next actions that need your attention.</p></div><label class="home-owner-label"><span class="sr-only">Filter focus by owner</span><select data-home-owner aria-label="Filter focus by owner"><option value="">Team work</option><option value="me">My work</option><option>Maxwell</option><option>Joe</option><option>Erik</option><option>Emad</option><option value="unassigned">Unassigned</option></select></label></header><div data-my-work-action-list></div><footer><a href="#work" class="text-action">All tasks →</a><a href="#opportunities" class="text-action">Opportunities →</a></footer></section>
-
-    <section class="home-card"><header><h3>Opportunities in motion</h3><a href="#opportunities" class="text-action">Open pipeline ↗</a></header><div data-home-opportunities></div></section>
-
-  </div><div class="home-secondary">
-    <section class="home-card home-industry" aria-labelledby="home-industry-title"><header><div><p class="eyebrow">Kijiji Music Industry Brief</p><h3 id="home-industry-title">Weekly intelligence</h3></div><a href="#reports" class="text-action">Archive ↗</a></header><div data-home-industry aria-live="polite"></div></section>
-    <section class="home-card home-team-meeting" id="home-team-meeting" aria-labelledby="team-meeting-title"><header><div><p class="eyebrow">Connect with the team</p><h3 id="team-meeting-title">Team meeting</h3></div></header><div data-home-team-meeting></div></section>
-    <section class="home-card home-decisions" aria-labelledby="today-decisions-title"><header><h3 id="today-decisions-title">Needs a decision</h3><a href="#decisions" class="text-action">Review →</a></header><div data-my-work-deal-list></div></section>
-    <section class="home-next" aria-labelledby="home-milestone-title"><p class="eyebrow">Next milestone</p><div data-home-milestone><h3 id="home-milestone-title">Loading the shared plan…</h3></div></section>
-    <section class="home-card"><header><h3>Client workspaces</h3><a href="#clients" class="text-action">All clients →</a></header><div data-home-clients></div></section>
+  <details class="kt-panel"><summary>Team meeting &amp; industry brief</summary><section class="home-card home-team-meeting" id="home-team-meeting"><header><h3>Team meeting</h3></header><div data-home-team-meeting></div></section>
+    <section class="home-card home-industry"><header><h3>Weekly intelligence</h3><a href="#reports">Open reports</a></header><div data-home-industry aria-live="polite"></div></section>
     <div data-team-checkins hidden></div>
-  </div></div>
-  <div hidden aria-hidden="true"><span data-user-badge></span><div data-daily-priority></div><span data-my-work-tasks></span><span data-my-work-events></span><span data-my-work-blockers></span><div data-client-health-strip></div><div data-booking-snapshot></div><div data-my-work-watch-list></div><div data-recent-files></div></div>
+  </details>
 </section>
           <section class="command-panel" id="talent-bookings" data-portal-view="talent-bookings" aria-labelledby="bookings-title">
             <div class="section-header compact"><div><p class="eyebrow">Bobby Outside Show</p><h2 id="bookings-title">Talent Bookings</h2><p class="section-note">Guest bookings, confirmation status, dates, and owners.</p></div><button class="button button-primary" type="button" data-add-booking data-requires-access>Add booking</button></div>
@@ -841,6 +845,7 @@
     <script src="file-library.js?v=20261122-organized"></script>
     <script src="document-preview.js?v=20261122-pdf"></script>
     <script src="portal.js?v=20261214-client-links"></script>
+    <script src="today-view.js?v=20261216"></script>
     <script src="strategy-format.js?v=20261027-evidence"></script>
     <script src="strategy-export.js?v=20261027-download"></script>
   <script src="client-strategy.js?v=20261028-mobile-plan"></script>
