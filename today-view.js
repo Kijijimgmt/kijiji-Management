@@ -107,10 +107,12 @@
       const link = event.source==="google"
         ? '<button type="button" class="kt-action" data-google-event-id="' + escapeHtml(event.id) + '">View event</button>'
         : '<button type="button" class="kt-action" data-today-event="' + escapeHtml(event.id) + '">View event</button>';
-      spotlight.innerHTML = '<div><p class="eyebrow">Next up</p><h3>' + escapeHtml(event.name || event.title) + '</h3><p>' + escapeHtml([when,event.type || (event.source==="google"?"Google Calendar":""),client].filter(Boolean).join(" · ")) + '</p>' +
-        (event.nextStep ? '<p><strong>Next move:</strong> ' + escapeHtml(event.nextStep) + '</p>' : "") + '</div><div class="kt-spot-meta"><span>Confirmed</span><strong>' + escapeHtml(event.owner || "Owner not set") + '</strong>' + link + '</div>';
+      spotlight.innerHTML = '<div class="kt-stage-art" aria-hidden="true"></div><div class="kt-stage-body"><div class="kt-stage-top"><p class="eyebrow">Next up</p><span class="kt-confirmed">Confirmed</span></div><h3>' + escapeHtml(event.name || event.title) + '</h3>' +
+        '<div class="kt-stage-facts"><div><small>When</small><strong>' + escapeHtml(when || "Time not set") + '</strong></div><div><small>Owner</small><strong>' + escapeHtml(event.owner || "Owner not set") + '</strong></div>' +
+        (client ? '<div><small>Client</small><strong>' + escapeHtml(client) + '</strong></div>' : '') + '</div>' +
+        (event.nextStep ? '<p><strong>Next move:</strong> ' + escapeHtml(event.nextStep) + '</p>' : "") + link + '</div>';
     } else {
-      spotlight.innerHTML = '<div><p class="eyebrow">Next up</p><h3>No confirmed event available</h3><p>See Calendar for planned, tentative, or delayed items.</p></div><a class="kt-action" href="#calendar">Open calendar</a>';
+      spotlight.innerHTML = '<div class="kt-stage-art" aria-hidden="true"></div><div class="kt-stage-body"><p class="eyebrow">Next up</p><h3>No confirmed event available</h3><p>See Calendar for planned, tentative, or delayed items.</p><a class="kt-action" href="#calendar">Open calendar</a></div>';
     }
 
     roster.innerHTML = state.clients.filter(isActiveClient).map(client => {
