@@ -36,32 +36,35 @@
     </script>
     <link rel="stylesheet" href="portal.css?v=20261111-home-brief" />
   <link rel="stylesheet" href="workspace-design.css?v=20261122-organized-mobile">
-    <link rel="stylesheet" href="today-view.css?v=20261216">
+    <link rel="stylesheet" href="today-view.css?v=20261216-workspace">
 </head>
-  <body>
+  <body class="kijiji-workspace">
     <a class="skip-link" href="#portal-main">Skip to dashboard content</a>
     <div class="portal-shell">
       <aside class="portal-sidebar" aria-label="Team portal navigation">
         <a class="portal-brand" href="client-portal.html" aria-label="Kijiji team portal home">
           <img src="assets/kijiji-logo.png" alt="Kijiji Management" />
         </a>
-        <nav class="portal-nav">
-          <a class="is-active" href="#my-work" aria-current="page">Today</a>
-          <a href="#clients">Roster</a>
-          <a href="#calendar">Calendar</a>
-          <a href="#files">Files</a>
-
-
-
-          <details class="nav-more">
-            <summary role="button" aria-haspopup="true" aria-expanded="false">More</summary>
-            <div>
-              <a href="#work">Tasks</a>
-              <a href="#opportunities">Opportunities</a>
-              <a href="#reports">Intake &amp; reports</a>
-              <a href="#guidance">Help &amp; onboarding</a>
-            </div>
-          </details>
+        <nav class="portal-nav kijiji-rail" aria-label="Dashboard sections">
+          <a class="is-active" href="#my-work" aria-current="page" data-nav-icon="today">Today</a>
+          <div class="rail-group" role="group" aria-label="Work">
+            <span class="rail-label" aria-hidden="true">Work</span>
+            <a href="#work" data-nav-icon="tasks">Tasks</a>
+            <a href="#calendar" data-nav-icon="calendar">Calendar</a>
+            <a href="#opportunities" data-nav-icon="deals">Opportunities</a>
+          </div>
+          <div class="rail-group" role="group" aria-label="Talent">
+            <span class="rail-label" aria-hidden="true">Talent</span>
+            <a href="#clients" data-nav-icon="roster">Roster</a>
+            <a href="#talent-bookings" data-nav-icon="bookings">Bookings</a>
+            <a href="#projects" data-nav-icon="projects">Projects</a>
+          </div>
+          <div class="rail-group" role="group" aria-label="Resources">
+            <span class="rail-label" aria-hidden="true">Resources</span>
+            <a href="#files" data-nav-icon="files">Files</a>
+            <a href="#reports" data-nav-icon="reports">Intake &amp; reports</a>
+            <a href="#guidance" data-nav-icon="help">Help</a>
+          </div>
         </nav>
         <div class="sidebar-note">
           <span>Operating OS</span>
@@ -132,7 +135,9 @@
 
         <div class="dashboard-content" data-dashboard-content hidden>
 <section class="my-work-section compact-home" id="my-work" aria-labelledby="my-work-title" data-portal-view="my-work" data-kijiji-today>
-  <div class="home-heading"><div><p class="eyebrow">Kijiji team portal</p><h2 id="my-work-title">Today</h2><p>What’s confirmed, what needs a decision, and what’s next for the roster.</p></div><button class="button button-primary" type="button" data-open-action-form data-requires-access>Add task</button></div>
+  <header class="home-heading kt-masthead"><p class="eyebrow">Kijiji Management · Team workspace</p><h2 id="my-work-title">Today at Kijiji</h2><p>See what’s confirmed and what the team needs to move forward.</p>
+    <div class="kt-shortcuts" aria-label="Quick actions"><button type="button" class="kt-action" data-open-action-form data-requires-access>+ Add a task</button><a class="kt-action" href="#decisions">Review decisions</a><a class="kt-action" href="#calendar">Open calendar</a></div>
+  </header>
   <section class="kt-spotlight" aria-label="Next confirmed commitment" data-today-spotlight></section>
   <p class="kt-sync" data-today-sync></p>
   <section class="kt-panel" aria-labelledby="kt-attention"><header class="kt-panel-head"><h3 id="kt-attention">Needs attention</h3><label class="home-owner-label"><span class="sr-only">Filter by owner</span><select data-home-owner aria-label="Filter by owner"><option value="">Team work</option><option value="me">My work</option><option>Maxwell</option><option>Joe</option><option>Erik</option><option>Emad</option><option value="unassigned">Unassigned</option></select></label></header>
@@ -231,7 +236,7 @@
             <div class="section-header">
               <div>
                 <p class="eyebrow">Clients</p>
-                <h2 id="clients-title">Your clients</h2>
+                <h2 id="clients-title">Talent roster</h2>
                 <p class="section-support"><span data-client-count>0 clients</span> · Open a profile for its plan, tasks, schedule, and files.</p>
               </div>
               <div class="section-actions">
@@ -256,7 +261,7 @@
               </div>
             </div>
 
-            <div class="client-roster" data-client-rows aria-label="Client roster"></div><a class="text-action project-access" href="#projects">Company &amp; production projects ↗</a>
+            <div class="client-roster" data-client-rows aria-label="Client roster"></div>
           </section>
 
           <section class="detail-panel" aria-label="Client detail" data-portal-view="clients" data-client-detail>
@@ -366,7 +371,7 @@
 
           <section class="portal-section document-library" id="files" aria-labelledby="documents-title" data-portal-view="files">
             <div class="section-header">
-              <div><h2 id="documents-title">Files</h2><p class="section-note">Find a team template or open files for a client or project.</p></div>
+              <div><p class="eyebrow">Resources</p><h2 id="documents-title">Files</h2><p class="section-note">Find a team template or open files for a client or project.</p></div>
               <div class="section-actions document-actions">
                 <label><span>Search</span><input type="search" data-search-documents placeholder="Find a file" /></label>
                 <label><span>Category</span><select data-document-category><option value="all">All categories</option><option>Logo</option><option>Brand Guide</option><option>Brand Asset</option><option>Contract</option><option>Template</option><option>Brief</option><option>Finance</option><option>Operations</option><option>Other</option></select></label>
@@ -844,8 +849,8 @@
     <script src="artist-workspace.js?v=20261214-podcast-links"></script>
     <script src="file-library.js?v=20261122-organized"></script>
     <script src="document-preview.js?v=20261122-pdf"></script>
-    <script src="portal.js?v=20261214-client-links"></script>
-    <script src="today-view.js?v=20261216"></script>
+    <script src="portal.js?v=workspace-20261214-client-links"></script>
+    <script src="today-view.js?v=20261216-workspace"></script>
     <script src="strategy-format.js?v=20261027-evidence"></script>
     <script src="strategy-export.js?v=20261027-download"></script>
   <script src="client-strategy.js?v=20261028-mobile-plan"></script>
