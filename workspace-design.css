@@ -226,3 +226,26 @@ html[data-theme="dark"] .button-primary{color:#20241f}
  .artist-contact-card [data-edit-client], .artist-contact-card .artist-client-bio summary {min-height:44px}
  .artist-contact-card .artist-client-bio summary {align-content:center}
 }
+
+.artist-event-card {border:1px solid var(--line);border-radius:13px;overflow:hidden;margin:0 0 12px}
+.artist-event-head,.artist-event-open {display:flex;align-items:center;justify-content:space-between;gap:10px}
+.artist-event-head {padding:10px 13px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.artist-event-head h3,.artist-event-open small {display:flex;align-items:center;gap:6px;margin:0}
+.artist-event-head h3 {font-size:1rem}
+.artist-event-head button {min-height:36px;padding:6px 10px;font-size:.8rem}
+.artist-event-list {list-style:none;margin:0;padding:0}
+.artist-event-row+.artist-event-row {border-top:1px solid var(--line)}
+.artist-event-open {width:100%;padding:10px 13px;min-height:48px;border:0;text-align:left;background:transparent;color:inherit;cursor:pointer}
+.artist-event-open:hover {background:color-mix(in srgb,var(--orange) 7%,transparent)}
+.artist-event-open:focus-visible,.artist-event-history summary:focus-visible {outline:2px solid var(--orange);outline-offset:-2px}
+.artist-event-open>span:first-child {min-width:0;overflow-wrap:anywhere}
+.artist-event-open small {font-size:.77rem;color:var(--muted);margin-top:3px;flex-wrap:wrap}
+.artist-event-badges {display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:4px}
+.artist-event-badge,.artist-event-status {border:1px solid var(--line);border-radius:999px;padding:2px 7px;font-size:.73rem;overflow-wrap:anywhere}
+.artist-event-badge {background:color-mix(in srgb,var(--orange) 10%,transparent)}
+.artist-event-sales {padding:0 13px 10px}
+.artist-event-card .artist-empty,.artist-event-history summary {padding:10px 13px;margin:0}
+.artist-event-history {border-top:1px solid var(--line)}
+.artist-event-history summary {font-size:.8rem;cursor:pointer}
+.artist-ticket-section {margin-top:10px}
+@media(max-width:600px){.artist-event-head button {min-height:44px}.artist-event-open {align-items:flex-start;flex-wrap:wrap}.artist-event-badges {justify-content:flex-start}}
