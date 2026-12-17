@@ -1261,14 +1261,20 @@ const renderHomeBriefPhoto = (brief) => {
   const frame = document.querySelector('[data-home-brief-art]');
   if (!frame) return;
   frame.replaceChildren();
+  frame.classList.remove('has-brief-photo');
   const photoUrl = brief?.imageUrl;
   if (typeof photoUrl !== 'string' || photoUrl.length > 200023 || !/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(photoUrl)) return;
   const image = document.createElement('img');
   image.alt = brief.imageAlt || '';
   image.decoding = 'async';
-  image.addEventListener('error', () => image.remove(), { once: true });
-  image.src = photoUrl;
+  image.addEventListener('error', () => {
+    if (image.parentNode !== frame) return;
+    image.remove();
+    frame.classList.remove('has-brief-photo');
+  }, { once: true });
   frame.append(image);
+  frame.classList.add('has-brief-photo');
+  image.src = photoUrl;
 };
 
 const renderHomeIndustry = () => {
