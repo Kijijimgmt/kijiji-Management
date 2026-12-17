@@ -85,7 +85,7 @@
 
   const setupDefinitions = [["Set up under Kijiji",["Intake form completed and saved","Management agreement signed and on file","Point person and backup named; artist added to the Roster","Group text started with the artist and their Kijiji team","Team inventory done: everyone involved in their career","Current contracts and deals logged (terms, end dates)"]],["Booking",["Booking agent in place, or introductions made","Booking plan written: markets, fee range, live setup, riders"]],["Music and income",["Distribution in place, with the account owned by the artist","Catalogue inventory built: every release, track, and version","Catalogue audit done: metadata, credits, splits, owners","Publishing registered: PRO, MLC, and admin if needed","Master income registered: SoundExchange, Content ID, neighboring rights","Streaming, merch, and fan platforms set up to get paid","Sync and licensing set up (catalogs, library, pitches)"]],["Who Has It and Buy.Live",["Signed up for Who Has It and Buy.Live","Profile, photos, and gifting preferences completed","First brand and gifting opportunities identified"]],["The basics",["Accounts and handles claimed; access documented","Business entity, bank account, and accountant or business manager set","Artist name, logo, and likeness ownership confirmed","Emergency contact and communication preferences on file"]],["Plan",["Goals conversation held with the artist","12–18 month plan written and agreed","Plan items added to the From the Plan block below","Monthly update to the artist scheduled"]]];
   const setupStatuses = ["Needs confirmation","Verified","Not started","Not applicable"];
-  const showSetup = (client) => new Set(["bobby outside","medusa","schuster","shae universe"]).has(String(client.name || "").trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase());
+  const showSetup = (client) => /^(active|onboarding)$/i.test(String(client?.status || "").trim());
   function renderSetup(client, data) {
     if (!showSetup(client)) return "";
     if (data.loading || data.error) return `<section class="artist-section"><h3>Artist Setup Checklist</h3><p>${data.error ? "Checklist unavailable. Retry loading the profile." : "Loading checklist…"}</p></section>`;
@@ -155,7 +155,7 @@
     }).join("");
     const view = filterOwner ? all.filter(row => ownerNames(row.item).includes(filterOwner)) : all;
     return `<section class="artist-section artist-setup"><div class="artist-section-head"><h3>Artist Setup Checklist</h3><span class="status-pill">${count} / ${all.length} verified</span></div>
-      <p>Confirm what’s in place here. Use the task list for agreed next actions.</p>
+      <p>Confirm what’s in place here. Mark items that don’t fit this client as Not applicable. Use the task list for agreed next actions.</p>
       <div class="setup-toolbar"><div class="setup-filters" role="group" aria-label="Filter checklist by owner">${["", ...names].map(name => `<button type="button" data-setup-owner="${e(name)}" aria-pressed="${filterOwner === name}"${data.busy ? " disabled" : ""}>${e(name || "All owners")}</button>`).join("")}</div><span class="setup-visible" role="status">${filterOwner ? `${verifiedCount(view)} of ${view.length} verified for ${e(filterOwner)}` : ""}</span></div>
       <div class="setup-cards">${groups || empty("No checklist items match this owner.")}</div>
       <details class="artist-editor setup-ownership"><summary>Who owns what</summary>${ownership}</details>
