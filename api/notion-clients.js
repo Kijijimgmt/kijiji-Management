@@ -944,6 +944,33 @@ const updateAction = async (action) => {
   };
 };
 
+
+const pipelineOpportunityStages = new Set(["New", "Discovery", "Pitching", "Negotiating", "Contracting", "Won", "Lost"]);
+const moveOpportunityStage = async (body, identity) => {
+  const id = String(body.id || "").trim();
+  const stage = String(body.stage || "").trim();
+  if (!/^(?:[a-f0-9]{32}|[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})$/i.test(id) || !pipelineOpportunityStages.has(stage)) {
+    throw Object.assign(new Error("Choose an existing opportunity and a valid pipeline stage."), { statusCode: 400, code: "validation_error" });
+  }
+  const page = await notionRequest(`/pages/${id}`);
+  if (normalizeId(page.parent?.data_source_id).replace(/-/g, "") !== dataSources.opportunities.replace(/-/g, "") || page.archived || page.in_trash) {
+    throw Object.assign(new Error("Opportunity not found in the active pipeline."), { statusCode: 404, code: "not_found" });
+  }
+  const existing = mapPageToOpportunity(page);
+  assertCanManageOwnedRecord(existing, identity, "Opportunity");
+  if (existing.stage === stage) return existing;
+  const schema = await getSourceSchema(dataSources.opportunities);
+  const properties = {};
+  assignProperty(properties, schema, ["Stage", "Status", "Pipeline Stage"], "select", select, stage);
+  if (!Object.keys(properties).length) {
+    throw Object.assign(new Error("The pipeline stage field is not available."), { statusCode: 409, code: "stage_unavailable" });
+  }
+  const data = await notionRequest(`/pages/${id}`, { method: "PATCH", body: JSON.stringify({ properties }) });
+  const saved = mapPageToOpportunity(data);
+  await auditWrite({ resource: "opportunity", operation: "updated", input: { ...existing, stage }, saved, identity });
+  return saved;
+};
+
 const createOpportunity = async (opportunity) => {
   validateOpportunity(opportunity);
   const schema = await getSourceSchema(dataSources.opportunities);
@@ -1158,6 +1185,11 @@ module.exports = async (request, response) => {
       }
 
       if (resource === "opportunity") {
+        if (request.method === "PATCH" && body.stageOnly === true) {
+          const opportunity = await moveOpportunityStage(body, identity);
+          json(response, 200, { opportunity });
+          return;
+        }
         const opportunity = normalizeOpportunityInput(body);
         await enforceTeamWriteScope(resource, opportunity, identity, request.method);
         const savedOpportunity = request.method === "POST" ? await createOpportunity(opportunity) : await updateOpportunity(opportunity);
