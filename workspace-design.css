@@ -199,3 +199,8 @@ html[data-theme="dark"] .button-primary{color:#20241f}
 .artist-team-person p { margin: 3px 0; }
 .artist-team-links { display:flex; flex-wrap:wrap; gap: 5px 16px; }
 .artist-team-person > div:first-child { min-width:0; }
+
+.artist-social-grid {list-style:none;margin:0 0 16px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:10px}
+.artist-social-tile {min-width:0;padding:12px;border:1px solid var(--workspace-edge,#ddd);border-radius:12px}
+.artist-social-tile a {display:block;font-weight:650}
+.artist-social-tile .artist-contact-empty {display:block;margin-top:4px}
