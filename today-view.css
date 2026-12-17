@@ -110,8 +110,8 @@
 }
 
 /* Use each issue's photo when present; keep the existing backdrop as a fallback. */
-.kijiji-workspace .kt-spotlight [data-home-brief-art] {position:relative;overflow:hidden}
+.kijiji-workspace .kt-spotlight [data-home-brief-art] {position:relative;overflow:hidden;align-self:stretch;min-height:110px}
 .kijiji-workspace .kt-spotlight [data-home-brief-art] img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
 @media (max-width:760px) {
- .kijiji-workspace .kt-spotlight [data-home-brief-art]:has(img) {display:block;min-height:56px}
+ .kijiji-workspace .kt-spotlight [data-home-brief-art].has-brief-photo {display:block;min-height:88px}
 }
