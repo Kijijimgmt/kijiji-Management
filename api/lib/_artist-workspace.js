@@ -27,15 +27,16 @@ function normalizeEntry(body, dashboard, client) {
     return { kind, item: body.item, status: body.status };
   }
   if (kind === "social-links") {
-    const platforms = { x: ["x.com", "twitter.com"], facebook: ["facebook.com"], instagram: ["instagram.com"], twitch: ["twitch.tv"], tiktok: ["tiktok.com"], youtube: ["youtube.com", "youtu.be"] };
-    return { kind, ...Object.fromEntries(Object.entries(platforms).map(([k,hosts]) => {
+    const platforms = { x: ["x.com", "twitter.com"], facebook: ["facebook.com"], instagram: ["instagram.com"], twitch: ["twitch.tv"], tiktok: ["tiktok.com"], youtube: ["youtube.com", "youtu.be"], website: null, spotify: ["open.spotify.com"], appleMusic: ["music.apple.com"] };
+    return { kind, ...Object.fromEntries(Object.entries(platforms).flatMap(([k,hosts]) => {
+      if (!Object.hasOwn(body, k)) return [];
       const value = text(body[k], 501);
-      if (!value) return [k, ""];
+      if (!value) return [[k, ""]];
       if (value.length > 500) fail("Use a shorter social profile URL.");
       const clean = new URL(url(value));
       const hostname = clean.hostname.replace(/^(?:www\.|m\.)/i, "");
-      if (!hosts.includes(hostname) || clean.username || clean.password || clean.port || clean.pathname === "/") fail("Enter a profile link for " + k + ".");
-      return [k, clean.href];
+      if ((hosts && (!hosts.includes(hostname) || clean.pathname === "/")) || clean.username || clean.password || clean.port) fail("Enter a profile link for " + k + ".");
+      return [[k, clean.href]];
     })) };
   }
   if (kind === "profile") return { kind, bio: text(body.bio), website: url(body.website), instagram: url(body.instagram), tiktok: url(body.tiktok), youtube: url(body.youtube), spotify: url(body.spotify), appleMusic: url(body.appleMusic), photo: url(body.photo) };
@@ -136,6 +137,24 @@ async function handleArtistWorkspace({ request, identity, client, dashboard, not
   if (body.kind === "social-links" && !identity.isAdmin) fail("Only Kijiji admins can update social links.", 403);
   if (body.kind === "artist-setup" && !identity.isAdmin) fail("Only Kijiji admins can update the checklist.", 403);
   const normalized = normalizeEntry(body, dashboard, client);
+  if (normalized.kind === "social-links") {
+    const entries = await readEntries(notionRequest, client.id);
+    const existing = entries.find(item => item.kind === "social-links") || {};
+    for (const key of ["x","facebook","instagram","twitch","tiktok","youtube","website","spotify","appleMusic"]) {
+      if (!Object.hasOwn(normalized, key) && Object.hasOwn(existing, key)) normalized[key] = existing[key];
+    }
+  }
+  if (normalized.kind === "profile") {
+    const fields = ["bio", "photo", "website", "instagram", "tiktok", "youtube", "spotify", "appleMusic"];
+    if (Object.keys(body).every(key => ["kind", "bio"].includes(key)) && !identity.isAdmin) fail("Only Kijiji admins can edit this bio.", 403);
+    if (fields.some(key => !Object.hasOwn(body, key))) {
+      const entries = await readEntries(notionRequest, client.id);
+      const existing = entries.find(item => item.kind === "profile") || {};
+      for (const key of fields) {
+        if (!Object.hasOwn(body, key)) normalized[key] = existing[key] || "";
+      }
+    }
+  }
   if (normalized.kind === "team-member" && normalized.mode !== "add") {
     const entries = await readEntries(notionRequest, client.id);
     const current = entries.find((item) => item.kind === "team-member" && (item.memberId || item.id) === normalized.memberId);
