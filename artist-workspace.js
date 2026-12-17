@@ -94,14 +94,24 @@
       if (entry.kind === "artist-setup" && !current.has(entry.item)) current.set(entry.item, entry.status);
     }
     const lead = client.owner || "Talent lead not assigned";
-    const ownership = `<div class="artist-contact-grid"><div><h4>Talent lead: ${e(lead)}</h4><p>Owns artist communication, intake, agreements, booking coordination, campaign decisions and approvals, rights and business follow-up. Gets approved assets and decisions to Max by the agreed date.</p></div><div><h4>Digital owner: Max</h4><p>Owns website and hosting, dashboard and digital access, approved platform setup and publishing, podcast distribution, and analytics. Does not own contracts, sponsor negotiations, or chasing artist approvals.</p></div></div>`;
+    const ownership = `<div class="artist-contact-grid"><div><h4>Talent lead: ${e(lead)}</h4><p>Owns the artist relationship, intake, goals, gathering decisions and approved assets, and following through on commitments.</p></div><div><h4>Business and finance: Joe</h4><p>Owns agreements, deal terms, budgets, and business and money follow-up across Kijiji, including artists Erik leads.</p></div><div><h4>Digital owner: Max</h4><p>Owns websites and hosting, dashboard and digital access, approved platform setup and publishing, podcast distribution, and analytics.</p></div></div><p>Collaborate as needed. The named owner is responsible for moving the work forward.</p>`;
     const checklistOwner = (item) => ({
-      9: "Max: technical setup when in scope · " + lead + ": distribution approval and artist ownership",
-      13: lead + ": rights registrations · Max: approved Content ID setup",
-      14: "Max: platform setup · " + lead + ": approvals and artist payout details",
+      2: "Joe: management agreement",
+      6: "Joe: contracts and deal terms",
+      7: lead + ": booking introductions · Joe: business terms",
+      8: lead + ": live and market plan · Joe: fees and terms",
+      9: "Max: technical setup when in scope · Joe: distribution terms and account ownership · " + lead + ": artist approvals",
+      11: "Joe: rights, credits, splits, and ownership",
+      12: "Joe: publishing registrations",
+      13: "Joe: rights and royalty registrations · Max: approved Content ID setup",
+      14: "Joe: payments and payout readiness · Max: approved platform setup",
+      15: "Joe: sync and licensing business terms · " + lead + ": artist coordination",
       16: "Max: approved platform setup · " + lead + ": artist consent",
       17: "Max: profile setup · " + lead + ": approved assets and preferences",
-      19: "Max: digital access setup and documentation · " + lead + ": artist authorization"
+      18: "Joe: brand opportunities and terms · " + lead + ": artist fit",
+      19: "Max: digital access setup and documentation · " + lead + ": artist authorization",
+      20: "Joe: entity, banking, and finance coordination",
+      21: "Joe: name, logo, and likeness ownership"
     }[item] || lead);
     const count = [...current.values()].filter(status => status === "Verified").length;
     const canEdit = typeof isAdminUser === "function" && isAdminUser();
