@@ -26,6 +26,18 @@ function normalizeEntry(body, dashboard, client) {
     if (!Number.isInteger(body.item) || body.item < 1 || body.item > 26 || !["Needs confirmation","Verified","Not started","Not applicable"].includes(body.status)) fail("Choose a valid checklist item and status.");
     return { kind, item: body.item, status: body.status };
   }
+  if (kind === "social-links") {
+    const platforms = { x: ["x.com", "twitter.com"], facebook: ["facebook.com"], instagram: ["instagram.com"], twitch: ["twitch.tv"], tiktok: ["tiktok.com"], youtube: ["youtube.com", "youtu.be"] };
+    return { kind, ...Object.fromEntries(Object.entries(platforms).map(([k,hosts]) => {
+      const value = text(body[k], 501);
+      if (!value) return [k, ""];
+      if (value.length > 500) fail("Use a shorter social profile URL.");
+      const clean = new URL(url(value));
+      const hostname = clean.hostname.replace(/^(?:www\.|m\.)/i, "");
+      if (!hosts.includes(hostname) || clean.username || clean.password || clean.port || clean.pathname === "/") fail("Enter a profile link for " + k + ".");
+      return [k, clean.href];
+    })) };
+  }
   if (kind === "profile") return { kind, bio: text(body.bio), website: url(body.website), instagram: url(body.instagram), tiktok: url(body.tiktok), youtube: url(body.youtube), spotify: url(body.spotify), appleMusic: url(body.appleMusic), photo: url(body.photo) };
   if (kind === "team-member") {
     const mode = body.mode;
@@ -121,6 +133,7 @@ async function handleArtistWorkspace({ request, identity, client, dashboard, not
     if (!content) fail("No draft was returned. Please try again.", 502);
     return { content };
   }
+  if (body.kind === "social-links" && !identity.isAdmin) fail("Only Kijiji admins can update social links.", 403);
   if (body.kind === "artist-setup" && !identity.isAdmin) fail("Only Kijiji admins can update the checklist.", 403);
   const normalized = normalizeEntry(body, dashboard, client);
   if (normalized.kind === "team-member" && normalized.mode !== "add") {
