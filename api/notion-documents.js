@@ -164,6 +164,19 @@ const getStrategySubmission = async (id) => {
   return mapSubmission(data.content, String(data.content.form_id));
 };
 
+const briefImage = (page) => {
+  const dataUrl = page.briefImage;
+  const prefix = "data:image/jpeg;base64,";
+  if (typeof dataUrl !== "string" || !dataUrl.startsWith(prefix) || dataUrl.length > prefix.length + 200000) return {};
+  const encoded = dataUrl.slice(prefix.length);
+  if (encoded.length % 4 || !/^[A-Za-z0-9+/]+={0,2}$/.test(encoded)) return {};
+  const bytes = Buffer.from(encoded, "base64");
+  if (bytes.length < 5 || bytes.length > 150000 || bytes.toString("base64") !== encoded ||
+      bytes[0] !== 255 || bytes[1] !== 216 || bytes[2] !== 255 || bytes.at(-2) !== 255 || bytes.at(-1) !== 217) return {};
+  const imageAlt = typeof page.briefImageAlt === "string" ? page.briefImageAlt.trim().slice(0, 160) : "";
+  return { imageUrl: dataUrl, imageAlt };
+};
+
 const fetchIndustryBriefs = async () => {
   const data = await notionRequest(`/data_sources/${INDUSTRY_BRIEFS_DATA_SOURCE_ID}/query`, {
     method: "POST",
@@ -171,9 +184,10 @@ const fetchIndustryBriefs = async () => {
   });
   return {
     configured: true,
-    briefs: data.results.filter((item) => item.object === "page" && selectValue(item.properties?.Status) === "Published").map((page) => {
+    briefs: data.results.filter((item) => item.object === "page" && selectValue(item.properties?.Status) === "Published").map((page, index) => {
       const properties = page.properties || {};
       return {
+        ...(index === 0 ? briefImage(page) : {}),
         id: page.id, title: textValue(properties.Brief) || "Kijiji Music Industry Brief",
         issueDate: properties["Issue Date"]?.date?.start || page.created_time,
         status: selectValue(properties.Status) || "Published",

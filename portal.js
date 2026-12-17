@@ -1257,10 +1257,25 @@ const renderClientBrandKit = (folder) => {
   els.documentBrandKit.innerHTML = `<header><div><p class="eyebrow">${escapeHtml(client.name)}</p><h3>Brand essentials</h3></div><p>Keep the approved logo and current brand guide easy for the whole team to find.</p></header><div class="brand-kit-grid">${slot("Logo", logo, "Upload the approved PNG or JPG logo.")}${slot("Brand Guide", guide, "Upload the current PDF brand standards.")}</div>`;
 };
 
+const renderHomeBriefPhoto = (brief) => {
+  const frame = document.querySelector('[data-home-brief-art]');
+  if (!frame) return;
+  frame.replaceChildren();
+  const photoUrl = brief?.imageUrl;
+  if (typeof photoUrl !== 'string' || photoUrl.length > 200023 || !/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(photoUrl)) return;
+  const image = document.createElement('img');
+  image.alt = brief.imageAlt || '';
+  image.decoding = 'async';
+  image.addEventListener('error', () => image.remove(), { once: true });
+  image.src = photoUrl;
+  frame.append(image);
+};
+
 const renderHomeIndustry = () => {
   const target = document.querySelector('[data-home-industry]');
   if (!target) return;
   const brief = [...state.industryBriefs].sort((a,b) => String(b.issueDate || '').localeCompare(String(a.issueDate || '')))[0];
+  renderHomeBriefPhoto(brief);
   if (!brief) {
     const integration = state.insightsIntegrations?.industryBriefs || {};
     target.innerHTML = `<p class="home-news-state">${integration.error ? 'The weekly brief is temporarily unavailable. The team needs to reconnect the feed.' : 'Your latest saved industry brief will appear here when it is available.'}</p>`;
