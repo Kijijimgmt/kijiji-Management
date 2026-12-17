@@ -48,10 +48,13 @@
   }
   function contacts(client, profile, data) {
     const canEdit = typeof isAdminUser === "function" && isAdminUser();
+    const bio = String(profile.bio || "").trim();
+    const isLongBio = bio.length > 170 || (bio.match(/\n/g) || []).length > 1;
+    const bioCopy = isLongBio ? `<details class="artist-bio-read"><summary>Read bio</summary><p class="artist-prewrap">${e(bio)}</p></details>` : `<p class="artist-prewrap">${e(bio || "No bio added yet.")}</p>`;
     return `<section class="artist-section artist-contact-card" aria-label="Client contact">
       <div class="artist-section-head"><h3>Client contact</h3>${canEdit ? `<button class="button button-secondary" type="button" data-edit-client="${e(client.id)}">Edit contact details</button>` : ""}</div>
       <dl class="artist-contact-grid"><div><dt>Email</dt><dd>${contactLink("email", client.email)}</dd></div><div><dt>Phone</dt><dd>${contactLink("phone", client.phone)}</dd></div><div><dt>Kijiji point person</dt><dd>${e(client.owner || "Not assigned")}</dd></div></dl>
-      ${data.loading || data.error ? "" : `<div class="artist-client-bio"><h4>Bio</h4><p class="artist-prewrap">${e(profile.bio || "No bio added yet.")}</p>${canEdit ? form("profile", "Edit bio", area("bio", "Artist bio", profile.bio)) : ""}</div>`}
+      ${data.loading || data.error ? "" : `<div class="artist-client-bio"><h4>Bio</h4>${bioCopy}${canEdit ? form("profile", "Edit bio", area("bio", "Artist bio", profile.bio)) : ""}</div>`}
     </section>`;
   }
   function teamMembers(entries) {
@@ -237,7 +240,8 @@
     const profile = data.entries.find((item) => item.kind === "profile") || {};
     const photo = safeUrl(profile.photo) || photos[client.name.toLowerCase()];
     host.innerHTML = `<button type="button" class="text-action workspace-back" data-back-to-roster>← All clients & projects</button><div class="artist-header">${photo ? `<img src="${e(photo)}" alt="${e(client.name)}" class="artist-portrait">` : `<span class="artist-avatar" aria-hidden="true">${e(client.name.slice(0, 1))}</span>`}<div><p class="eyebrow">${typeof isProjectClient === "function" && isProjectClient(client) ? "Project workspace" : "Artist workspace"}</p><h2>${e(client.name)}</h2><p>${e(typeof isProjectClient === "function" && isProjectClient(client) ? getProjectMetadata(client).format : client.category || "Talent")} · ${e(client.owner || "Assign a team member")}</p>${assetFolderButton(client)}</div><span class="status-pill">${e(client.status)}</span></div>
-      ${contacts(client, profile, data)}<nav class="artist-tabs" aria-label="Artist profile sections">${tabs.map((tab, index) => `<button type="button" data-artist-tab="${index}" aria-current="${index === data.tab ? "page" : "false"}">${tab}</button>`).join("")}</nav>
+      <nav class="artist-tabs" aria-label="Artist profile sections">${tabs.map((tab, index) => `<button type="button" data-artist-tab="${index}" aria-current="${index === data.tab ? "page" : "false"}">${tab}</button>`).join("")}</nav>
+      ${contacts(client, profile, data)}
       <p class="artist-message" role="status">${e(data.message || "")}</p><div data-artist-content></div><details data-artist-legacy ${data.tab === 0 ? "" : "hidden"}><summary>More client details</summary>${clientDetails}</details>`;
     const panel = host.querySelector("[data-artist-content]");
     const tasks = getRelated(state.actions, client.id).sort((a,b) => (a.dueDate || "9999").localeCompare(b.dueDate || "9999") || String(a.title).localeCompare(String(b.title)));
