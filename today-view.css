@@ -79,3 +79,7 @@
  .kijiji-workspace .kt-spotlight {grid-template-columns:1fr}
  .kijiji-workspace .kt-stage-art {min-height:128px;background-position:center 43%}
 }
+
+/* Keep the meeting and industry cards in the same reading order on desktop and phones. */
+.kt-home-brief-stack {display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:12px 0 0}
+.kt-home-brief-stack > .home-card {min-width:0;margin:0;overflow-wrap:anywhere}
