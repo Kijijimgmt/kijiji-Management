@@ -7,7 +7,6 @@
   }
   const tabs = ["Overview", "Tasks", "Events & tickets", "Socials", "Files", "Roadmap", "Meetings"];
   const cache = new Map();
-  const profileLinks = { website: "Website", instagram: "Instagram", tiktok: "TikTok", youtube: "YouTube", spotify: "Spotify", appleMusic: "Apple Music" };
   window.clearArtistWorkspace = () => cache.clear();
   window.refreshArtistWorkspace = () => cache.forEach((data) => { data.loadedAt = 1; });
   const photos = { "jason mendoza": "assets/roster-jason-mendoza.jpg", "algee smith": "assets/roster-algee-smith.jpg", "bobby outside": "assets/roster-bobby-outside.jpg", medusa: "assets/roster-medusa.jpg", schuster: "assets/roster-schuster.png" };
@@ -20,13 +19,12 @@
     ["Castbox", "castbox.fm"],
     ["iHeartRadio", "www.iheart.com"],
   ];
-  function podcastListeningSection(client) {
+  function podcastListeningSection(client, placement = "overview") {
     if (String(client.name).trim().toLowerCase() !== "bobby outside") return "";
     const lines = String(client.notes || "").split(/\r?\n/);
     const start = lines.findIndex(line => line.trim() === "Bobby Outside Podcast • Listening links");
-    if (start < 0) return "";
     const links = podcastPlatforms.flatMap(([label, host]) => {
-      const line = lines.slice(start + 1, start + 5).find(line => line.startsWith(label + ": "));
+      const line = start < 0 ? null : lines.slice(start + 1, start + 5).find(line => line.startsWith(label + ": "));
       if (!line) return [];
       try {
         const url = new URL(line.slice(label.length + 2).trim());
@@ -34,7 +32,9 @@
         return [`<a class="button button-secondary" href="${e(url.href)}" target="_blank" rel="noopener noreferrer" aria-label="Listen on ${e(label)} (opens in a new tab)">${e(label)} ↗</a>`];
       } catch { return []; }
     });
-    return links.length ? `<section class="artist-section" aria-labelledby="bobby-podcast-links-title"><h3 id="bobby-podcast-links-title">Listen to the Bobby Outside Podcast</h3><div class="meeting-actions">${links.join("")}</div></section>` : "";
+    links.unshift('<a class="button button-secondary" href="https://open.spotify.com/show/1SzXg9f2e72Vmwu5F8fizq" target="_blank" rel="noopener noreferrer" aria-label="Listen on Spotify (opens in a new tab)">Spotify ↗</a>');
+    const title = placement === "socials" ? "Podcast links" : "Listen to the Bobby Outside Podcast";
+    return `<section class="artist-section" aria-labelledby="bobby-podcast-links-title"><h3 id="bobby-podcast-links-title">${title}</h3><div class="meeting-actions">${links.join("")}</div></section>`;
   }
   function contactLink(type, value) {
     const label = String(value || "").trim();
@@ -46,12 +46,12 @@
     }
     return e(label);
   }
-  function contacts(client, profile) {
-    const website = safeUrl(profile.website);
+  function contacts(client, profile, data) {
     const canEdit = typeof isAdminUser === "function" && isAdminUser();
     return `<section class="artist-section artist-contact-card" aria-label="Client contact">
       <div class="artist-section-head"><h3>Client contact</h3>${canEdit ? `<button class="button button-secondary" type="button" data-edit-client="${e(client.id)}">Edit contact details</button>` : ""}</div>
-      <dl class="artist-contact-grid"><div><dt>Email</dt><dd>${contactLink("email", client.email)}</dd></div><div><dt>Phone</dt><dd>${contactLink("phone", client.phone)}</dd></div><div><dt>Kijiji point person</dt><dd>${e(client.owner || "Not assigned")}</dd></div>${website ? `<div><dt>Website</dt><dd><a href="${e(website)}" target="_blank" rel="noopener noreferrer">${e(new URL(website).hostname)} ↗</a></dd></div>` : ""}</dl>
+      <dl class="artist-contact-grid"><div><dt>Email</dt><dd>${contactLink("email", client.email)}</dd></div><div><dt>Phone</dt><dd>${contactLink("phone", client.phone)}</dd></div><div><dt>Kijiji point person</dt><dd>${e(client.owner || "Not assigned")}</dd></div></dl>
+      ${data.loading || data.error ? "" : `<div class="artist-client-bio"><h4>Bio</h4><p class="artist-prewrap">${e(profile.bio || "No bio added yet.")}</p>${canEdit ? form("profile", "Edit bio", area("bio", "Artist bio", profile.bio)) : ""}</div>`}
     </section>`;
   }
   function teamMembers(entries) {
@@ -129,10 +129,10 @@
     return `<section class="artist-section"><div class="artist-section-head"><h3>Artist Setup Checklist</h3><span class="status-pill">${count} / 26 verified</span></div>${ownership}<p>Use this list to confirm what’s in place. Only agreed next actions go in the task list.</p>${sections}</section>`;
   }
 
-  const socialPlatforms = { x: "X", facebook: "Facebook", instagram: "Instagram", twitch: "Twitch", tiktok: "TikTok", youtube: "YouTube" };
+  const socialPlatforms = { x: "X", facebook: "Facebook", instagram: "Instagram", twitch: "Twitch", tiktok: "TikTok", youtube: "YouTube", website: "Website", spotify: "Spotify", appleMusic: "Apple Music" };
   function renderSocialLinks(profile, entry, data) {
     if (data.loading || data.error) return "";
-    const links = Object.fromEntries(Object.keys(socialPlatforms).map(key => [key, safeUrl(entry ? entry[key] : profile[key])]));
+    const links = Object.fromEntries(Object.keys(socialPlatforms).map(key => [key, safeUrl(entry && Object.hasOwn(entry, key) ? entry[key] : profile[key])]));
     const editable = typeof isAdminUser === "function" && isAdminUser();
     const cards = Object.entries(socialPlatforms).map(([key,label]) => `<li class="artist-social-tile">${links[key] ? `<a href="${e(links[key])}" target="_blank" rel="noopener noreferrer" aria-label="${e(label)} (opens in a new tab)">${e(label)} ↗</a>` : `<strong>${e(label)}</strong><span class="artist-contact-empty">Not added</span>`}</li>`).join("");
     return `<div class="artist-section-head"><h3>Social links</h3></div><ul class="artist-social-grid">${cards}</ul>${editable ? form("social-links", "Edit social links", Object.entries(socialPlatforms).map(([key,label]) => input(key, label + " profile URL", links[key], "url", 'maxlength="500" placeholder="https://"')).join("")) : ""}`;
@@ -204,7 +204,7 @@
     const profile = data.entries.find((item) => item.kind === "profile") || {};
     const photo = safeUrl(profile.photo) || photos[client.name.toLowerCase()];
     host.innerHTML = `<button type="button" class="text-action workspace-back" data-back-to-roster>← All clients & projects</button><div class="artist-header">${photo ? `<img src="${e(photo)}" alt="${e(client.name)}" class="artist-portrait">` : `<span class="artist-avatar" aria-hidden="true">${e(client.name.slice(0, 1))}</span>`}<div><p class="eyebrow">${typeof isProjectClient === "function" && isProjectClient(client) ? "Project workspace" : "Artist workspace"}</p><h2>${e(client.name)}</h2><p>${e(typeof isProjectClient === "function" && isProjectClient(client) ? getProjectMetadata(client).format : client.category || "Talent")} · ${e(client.owner || "Assign a team member")}</p>${assetFolderButton(client)}</div><span class="status-pill">${e(client.status)}</span></div>
-      ${contacts(client, profile)}<nav class="artist-tabs" aria-label="Artist profile sections">${tabs.map((tab, index) => `<button type="button" data-artist-tab="${index}" aria-current="${index === data.tab ? "page" : "false"}">${tab}</button>`).join("")}</nav>
+      ${contacts(client, profile, data)}<nav class="artist-tabs" aria-label="Artist profile sections">${tabs.map((tab, index) => `<button type="button" data-artist-tab="${index}" aria-current="${index === data.tab ? "page" : "false"}">${tab}</button>`).join("")}</nav>
       <p class="artist-message" role="status">${e(data.message || "")}</p><div data-artist-content></div><details data-artist-legacy ${data.tab === 0 ? "" : "hidden"}><summary>More client details</summary>${clientDetails}</details>`;
     const panel = host.querySelector("[data-artist-content]");
     const tasks = getRelated(state.actions, client.id).sort((a,b) => (a.dueDate || "9999").localeCompare(b.dueDate || "9999") || String(a.title).localeCompare(String(b.title)));
@@ -212,7 +212,7 @@
     const files = state.documents.filter((item) => item.clientIds?.includes(client.id));
     const tickets = data.entries.filter((item) => item.kind === "tickets").sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt));
     if (data.tab === 0) {
-      panel.innerHTML = `${renderTeam(client, data)}${podcastListeningSection(client)}${typeof renderProjectSummary === "function" ? renderProjectSummary(client) : ""}<div class="artist-metrics">${metric("Open tasks", tasks.filter((t) => !isComplete(t)).length)}${metric("Linked events", events.length)}${metric("Shared files", state.documentsError && !state.documentsLoaded ? null : files.length)}</div><section class="artist-section"><h3>Current priority</h3><p>${e(getClientNextStep(client))}</p><div class="artist-section-head"><h3>Next actions</h3><button class="text-action" type="button" data-overview-roadmap>Open roadmap →</button></div>${tasks.filter(t => !isComplete(t)).slice(0,3).map(taskRow).join("") || empty("No open tasks. Add the next agreed action.")}<details class="artist-bio"><summary>About ${e(client.name)} & official links</summary><p class="artist-prewrap">${e(profile.bio || "Add a short bio and official links so the team has a shared starting point.")}</p><div class="artist-links">${Object.keys(profileLinks).filter((name) => safeUrl(profile[name])).map((name) => `<a href="${e(profile[name])}" target="_blank" rel="noopener noreferrer">${profileLinks[name]} ↗</a>`).join("")}</div></details></section>${typeof renderWriterProjects === "function" ? renderWriterProjects(client) : ""}${form("profile", "Edit bio, photo & official links", area("bio", "Artist bio", profile.bio) + input("photo", "Photo URL (https)", profile.photo, "url") + Object.keys(profileLinks).map((name) => input(name, profileLinks[name] + " URL", profile[name], "url")).join(""))}`;
+      panel.innerHTML = `${renderTeam(client, data)}${podcastListeningSection(client)}${typeof renderProjectSummary === "function" ? renderProjectSummary(client) : ""}<div class="artist-metrics">${metric("Open tasks", tasks.filter((t) => !isComplete(t)).length)}${metric("Linked events", events.length)}${metric("Shared files", state.documentsError && !state.documentsLoaded ? null : files.length)}</div><section class="artist-section"><h3>Current priority</h3><p>${e(getClientNextStep(client))}</p><div class="artist-section-head"><h3>Next actions</h3><button class="text-action" type="button" data-overview-roadmap>Open roadmap →</button></div>${tasks.filter(t => !isComplete(t)).slice(0,3).map(taskRow).join("") || empty("No open tasks. Add the next agreed action.")}</section>${typeof renderWriterProjects === "function" ? renderWriterProjects(client) : ""}`;
     } else if (data.tab === 1) {
       const owners = [...new Set(tasks.map(t => t.owner || "Unassigned"))];
       panel.innerHTML = `${renderSetup(client, data)}<div class="artist-section-head"><h3>${showSetup(client) ? "Next actions" : "Client tasks"}</h3><button class="button button-primary" data-roadmap-add-task="${e(client.id)}">Add task</button></div><div class="artist-task-filters"><label>Owner<select data-task-owner><option value="">Everyone</option>${owners.map(owner => `<option ${data.taskOwner === owner ? "selected" : ""}>${e(owner)}</option>`).join("")}</select></label><label>Status<select data-task-status>${["Open", "All", "Done", "Waiting"].map(status => `<option ${status === (data.taskStatus || "Open") ? "selected" : ""}>${status}</option>`).join("")}</select></label></div><div data-artist-task-list>${tasks.filter(t => (!data.taskOwner || (t.owner || "Unassigned") === data.taskOwner) && ((data.taskStatus || "Open") === "All" || (data.taskStatus || "Open") === "Open" && !isComplete(t) || data.taskStatus === "Done" && isComplete(t) || data.taskStatus === "Waiting" && /waiting/i.test(t.status))).map(taskRow).join("") || empty("No tasks match these filters.")}</div>${showSetup(client) ? '<section class="artist-section"><h3>From the Plan</h3><p>Add plan items after the 12–18 month plan is agreed.</p></section>' : ""}`;
@@ -226,7 +226,7 @@
         return `<article class="artist-section"><button class="artist-record" data-jump-event="${e(event.id)}"><strong>${e(event.name)}</strong><span>${e(formatDate(event.date))} · ${e(event.status)}</span></button>${ticket ? `<div class="artist-metrics">${metric("Tickets sold", ticket.sold)}${metric("Remaining capacity", ticket.capacity == null ? null : ticket.capacity - ticket.sold)}${metric(`Revenue (${ticket.currency})`, ticket.revenue)}</div>${entryStamp(ticket)}${safeUrl(ticket.ticketUrl) ? `<p><a href="${e(ticket.ticketUrl)}" target="_blank" rel="noopener noreferrer">Open ticket page ↗</a></p>` : ""}` : empty("No sales entered yet.")}</article>`;
       }).join("") || empty("Add an event before recording ticket sales.")}${events.length ? form("tickets", "Record a sales update", select("eventId", "Event", events.map((event) => [event.id, event.name])) + input("date", "As of", todayValue(), "date", "required") + input("sold", "Total tickets sold", "", "number", 'required min="0" step="1"') + input("capacity", "Event capacity (optional)", "", "number", 'min="0" step="1"') + input("revenue", "Total revenue (optional)", "", "number", 'min="0" step="0.01"') + select("currency", "Currency", ["USD", "CAD", "GBP", "EUR"].map((v) => [v,v])) + input("ticketUrl", "Ticket page (optional)", "", "url")) : ""}${tickets.length ? `<details class="artist-editor"><summary>Sales history</summary>${tickets.map((t) => `<p>${e(t.eventName)} · ${t.sold} sold · ${t.revenue == null ? "Revenue not entered" : e(t.currency + " " + t.revenue)}<br>${entryStamp(t)}</p>`).join("")}</details>` : ""}`;
     } else if (data.tab === 3) {
-      panel.innerHTML = renderSocialLinks(profile, data.entries.find(item => item.kind === "social-links"), data);
+      panel.innerHTML = renderSocialLinks(profile, data.entries.find(item => item.kind === "social-links"), data) + (data.loading || data.error ? "" : podcastListeningSection(client, "socials"));
     } else {
       panel.innerHTML = `<div class="artist-section-head"><h3>Client files & brand kit</h3><div class="meeting-actions"><button class="button button-primary" data-artist-files-upload>Upload file</button><button class="button button-secondary" data-artist-files>Open client folder</button></div></div><p>Keep logos, brand guides, contracts, and campaign assets together.</p>${files.map((file) => `<article class="artist-record"><strong>${e(file.name)}</strong><span>${e(file.category)}</span>${safeUrl(file.fileUrl) ? `<a href="${e(file.fileUrl)}" target="_blank" rel="noopener noreferrer">Open file ↗</a>` : ""}</article>`).join("") || empty(state.documentsError ? "Files are unavailable. Open the client folder to retry loading." : "No linked files yet. Open the client folder to upload the first file.")}`;
     }
@@ -276,7 +276,7 @@
         }
       };
     });
-    panel.querySelectorAll("form").forEach((f) => {
+    host.querySelectorAll("form[data-artist-form]").forEach((f) => {
       const saved = data.forms[f.dataset.artistForm];
       if (saved) { Object.entries(saved).forEach(([name, value]) => { if (f.elements[name]) f.elements[name].value = value; }); if (f.closest("details")) f.closest("details").open = true; }
       f.querySelectorAll("button").forEach((b) => { b.disabled = data.loading || Boolean(data.error) || data.busy || (b.hasAttribute("data-artist-generate") && !data.aiReady); });
