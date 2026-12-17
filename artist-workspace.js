@@ -93,6 +93,16 @@
     for (const entry of data.entries) {
       if (entry.kind === "artist-setup" && !current.has(entry.item)) current.set(entry.item, entry.status);
     }
+    const lead = client.owner || "Talent lead not assigned";
+    const ownership = `<div class="artist-contact-grid"><div><h4>Talent lead: ${e(lead)}</h4><p>Owns artist communication, intake, agreements, booking coordination, campaign decisions and approvals, rights and business follow-up. Gets approved assets and decisions to Max by the agreed date.</p></div><div><h4>Digital owner: Max</h4><p>Owns website and hosting, dashboard and digital access, approved platform setup and publishing, podcast distribution, and analytics. Does not own contracts, sponsor negotiations, or chasing artist approvals.</p></div></div>`;
+    const checklistOwner = (item) => ({
+      9: "Max: technical setup when in scope · " + lead + ": distribution approval and artist ownership",
+      13: lead + ": rights registrations · Max: approved Content ID setup",
+      14: "Max: platform setup · " + lead + ": approvals and artist payout details",
+      16: "Max: approved platform setup · " + lead + ": artist consent",
+      17: "Max: profile setup · " + lead + ": approved assets and preferences",
+      19: "Max: digital access setup and documentation · " + lead + ": artist authorization"
+    }[item] || lead);
     const count = [...current.values()].filter(status => status === "Verified").length;
     const canEdit = typeof isAdminUser === "function" && isAdminUser();
     let index = 0;
@@ -100,13 +110,13 @@
       const rows = items.map(label => {
         const item = ++index;
         const status = current.get(item) || "Needs confirmation";
-        return `<div class="artist-record"><label for="artist-setup-${item}">${e(label)}</label>${canEdit
+        return `<div class="artist-record"><div><label for="artist-setup-${item}">${e(label)}</label><p class="team-task-context">${e(checklistOwner(item))}</p></div>${canEdit
           ? `<select id="artist-setup-${item}" data-artist-setup-item="${item}" ${data.busy ? "disabled" : ""}>${setupStatuses.map(value => `<option${status === value ? " selected" : ""}>${e(value)}</option>`).join("")}</select>`
           : `<span class="status-pill">${e(status)}</span>`}</div>`;
       }).join("");
       return `<details class="artist-editor" data-setup-group="${e(name)}"${data.openSetupGroups?.includes(name) ? " open" : ""}><summary>${e(name)}</summary>${rows}</details>`;
     }).join("");
-    return `<section class="artist-section"><div class="artist-section-head"><h3>Artist Setup Checklist</h3><span class="status-pill">${count} / 26 verified</span></div><p>Point person in dashboard: ${e(client.owner || "Not assigned")}</p><p>Use this list to confirm what’s in place. Only agreed next actions go in the task list.</p>${sections}</section>`;
+    return `<section class="artist-section"><div class="artist-section-head"><h3>Artist Setup Checklist</h3><span class="status-pill">${count} / 26 verified</span></div>${ownership}<p>Use this list to confirm what’s in place. Only agreed next actions go in the task list.</p>${sections}</section>`;
   }
   function taskRow(task) {
     return `<button class="artist-record team-task-row" type="button" data-jump-action="${e(task.id)}"><span class="team-task-dot" aria-hidden="true"></span><span><strong>${e(task.title || task.name)}</strong><span class="team-task-context">${e(task.owner || "Owner needed")} · ${task.dueDate ? e(formatDate(task.dueDate)) : "Date needed"}</span></span><span class="status-pill">${e(task.status || "Open")}</span></button>`;
