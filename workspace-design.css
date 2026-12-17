@@ -204,3 +204,25 @@ html[data-theme="dark"] .button-primary{color:#20241f}
 .artist-social-tile {min-width:0;padding:12px;border:1px solid var(--workspace-edge,#ddd);border-radius:12px}
 .artist-social-tile a {display:block;font-weight:650}
 .artist-social-tile .artist-contact-empty {display:block;margin-top:4px}
+
+/* Tabs first; compact contact strip without hiding email or phone. */
+.client-detail .artist-tabs {margin-bottom:8px}
+.artist-section.artist-contact-card {padding:10px 13px;margin:0 0 10px}
+.artist-contact-card .artist-section-head {min-height:0;margin:0 0 4px;gap:8px}
+.artist-contact-card .artist-section-head h3 {font-size:.96rem;margin:0}
+.artist-contact-card [data-edit-client] {min-height:32px;padding:4px 8px;font-size:.77rem}
+.artist-contact-card .artist-contact-grid {grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);column-gap:12px;row-gap:5px}
+.artist-contact-card .artist-contact-grid dt {font-size:.73rem;margin:0}
+.artist-contact-card .artist-contact-grid dd {font-size:.85rem;line-height:1.3}
+.artist-contact-card .artist-client-bio {display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 9px;margin-top:6px;padding-top:5px}
+.artist-contact-card .artist-client-bio h4 {font-size:.77rem;margin:0}
+.artist-contact-card .artist-client-bio p {font-size:.83rem;line-height:1.4;margin:0;overflow-wrap:anywhere}
+.artist-contact-card .artist-client-bio .artist-editor {padding:0 2px;border:0;background:transparent;margin:0}
+.artist-contact-card .artist-client-bio :is(.artist-editor,.artist-bio-read)[open] {flex-basis:100%}
+.artist-contact-card .artist-client-bio summary {font-size:.79rem;cursor:pointer}
+@media(max-width:600px){
+ .artist-contact-card .artist-contact-grid {grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .artist-contact-card .artist-contact-grid > div:first-child {grid-column:1/-1}
+ .artist-contact-card [data-edit-client], .artist-contact-card .artist-client-bio summary {min-height:44px}
+ .artist-contact-card .artist-client-bio summary {align-content:center}
+}
