@@ -80,6 +80,13 @@
  .kijiji-workspace .kt-stage-art {min-height:128px;background-position:center 43%}
 }
 
-/* Keep the meeting and industry cards in the same reading order on desktop and phones. */
+/* Separate the team meeting from the brief on desktop and phones. */
 .kt-home-brief-stack {display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:12px 0 0}
 .kt-home-brief-stack > .home-card {min-width:0;margin:0;overflow-wrap:anywhere}
+
+.kt-spotlight [data-home-industry] {margin-top:10px}
+.kt-spotlight .home-news-brief {display:grid;gap:8px;min-width:0}
+.kt-spotlight .home-news-brief h4 {font-size:1.2rem;margin:0}
+.kt-spotlight .home-news-brief p {line-height:1.5;margin:0}
+.kt-spotlight .home-news-brief a {justify-self:start}
+.kt-weekly-commitment:not(:empty) {margin-top:16px;padding-top:12px;border-top:1px solid var(--kt-edge)}
