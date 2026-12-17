@@ -36,7 +36,7 @@
     </script>
     <link rel="stylesheet" href="portal.css?v=20261111-home-brief" />
   <link rel="stylesheet" href="workspace-design.css?v=20261216-profile-team">
-    <link rel="stylesheet" href="today-view.css?v=20261216-workspace">
+    <link rel="stylesheet" href="today-view.css?v=20261217-weekly-brief">
 </head>
   <body class="kijiji-workspace">
     <a class="skip-link" href="#portal-main">Skip to dashboard content</a>
@@ -138,7 +138,12 @@
   <header class="home-heading kt-masthead"><p class="eyebrow">Kijiji Management · Team workspace</p><h2 id="my-work-title">Today at Kijiji</h2><p>See what’s confirmed and what the team needs to move forward.</p>
     <div class="kt-shortcuts" aria-label="Quick actions"><button type="button" class="kt-action" data-open-action-form data-requires-access>+ Add a task</button><a class="kt-action" href="#decisions">Review decisions</a><a class="kt-action" href="#calendar">Open calendar</a></div>
   </header>
-  <section class="kt-spotlight" aria-label="Next confirmed commitment" data-today-spotlight></section>
+  <section class="kt-spotlight" aria-label="Weekly Brief" data-today-spotlight></section>
+  <div class="kt-home-brief-stack" aria-label="Team meeting and industry brief">
+    <section class="home-card home-team-meeting" id="home-team-meeting"><header><h3>Team meeting</h3></header><div data-home-team-meeting></div></section>
+    <section class="home-card home-industry"><header><h3>Industry Brief</h3><a href="#reports">Open reports</a></header><div data-home-industry aria-live="polite"></div></section>
+    <div data-team-checkins hidden></div>
+  </div>
   <p class="kt-sync" data-today-sync></p>
   <section class="kt-panel" aria-labelledby="kt-attention"><header class="kt-panel-head"><h3 id="kt-attention">Needs attention</h3><label class="home-owner-label"><span class="sr-only">Filter by owner</span><select data-home-owner aria-label="Filter by owner"><option value="">Team work</option><option value="me">My work</option><option>Maxwell</option><option>Joe</option><option>Erik</option><option>Emad</option><option value="unassigned">Unassigned</option></select></label></header>
     <div class="kt-filters" aria-label="Attention filters">
@@ -157,10 +162,7 @@
     <div data-my-work-action-list></div><div data-home-clients></div><div data-home-schedule></div><div data-home-calendar-status></div><div data-home-opportunities></div><div data-my-work-deal-list></div><div data-home-milestone></div>
     <span data-user-badge></span><div data-daily-priority></div><span data-my-work-tasks></span><span data-my-work-events></span><span data-my-work-blockers></span><div data-client-health-strip></div><div data-booking-snapshot></div><div data-my-work-watch-list></div><div data-recent-files></div>
   </div>
-  <details class="kt-panel"><summary>Team meeting &amp; industry brief</summary><section class="home-card home-team-meeting" id="home-team-meeting"><header><h3>Team meeting</h3></header><div data-home-team-meeting></div></section>
-    <section class="home-card home-industry"><header><h3>Weekly intelligence</h3><a href="#reports">Open reports</a></header><div data-home-industry aria-live="polite"></div></section>
-    <div data-team-checkins hidden></div>
-  </details>
+
 </section>
           <section class="command-panel" id="talent-bookings" data-portal-view="talent-bookings" aria-labelledby="bookings-title">
             <div class="section-header compact"><div><p class="eyebrow">Bobby Outside Show</p><h2 id="bookings-title">Talent Bookings</h2><p class="section-note">Guest bookings, confirmation status, dates, and owners.</p></div><button class="button button-primary" type="button" data-add-booking data-requires-access>Add booking</button></div>
@@ -850,7 +852,7 @@
     <script src="file-library.js?v=20261122-organized"></script>
     <script src="document-preview.js?v=20261122-pdf"></script>
     <script src="portal.js?v=workspace-20261214-client-links"></script>
-    <script src="today-view.js?v=20261216-workspace"></script>
+    <script src="today-view.js?v=20261217-weekly-brief"></script>
     <script src="strategy-format.js?v=20261027-evidence"></script>
     <script src="strategy-export.js?v=20261027-download"></script>
   <script src="client-strategy.js?v=20261028-mobile-plan"></script>
