@@ -66,7 +66,7 @@
   function render() {
     if (!state.teamUser || !state.authSession || state.isLoading || state.portalError) {
       queue.textContent = state.portalError ? "Tasks could not load." : "";
-      spotlight.textContent = state.portalError ? "Schedule could not load." : "";
+      spotlight.textContent = state.portalError ? "Weekly Brief could not load." : "";
       roster.textContent = "";
       scheduleStatus.textContent = "";
       view.querySelectorAll("[data-today-count]").forEach(el=>{el.textContent="—";});
@@ -101,19 +101,26 @@
       ...(window.googleCalendar?.events?.() || []).filter(isCurrentRecord).filter(isLiveEvent)
     ],today,date.getTime());
     scheduleStatus.textContent = window.googleCalendar?.summary?.() || "";
-    if (event) {
-      const when = event.source==="google" ? window.googleCalendar.when(event) : formatDate(event.date);
-      const client = getClientName(event);
-      const link = event.source==="google"
-        ? '<button type="button" class="kt-action" data-google-event-id="' + escapeHtml(event.id) + '">View event</button>'
-        : '<button type="button" class="kt-action" data-today-event="' + escapeHtml(event.id) + '">View event</button>';
-      spotlight.innerHTML = '<div class="kt-stage-art" aria-hidden="true"></div><div class="kt-stage-body"><div class="kt-stage-top"><p class="eyebrow">Next up</p><span class="kt-confirmed">Confirmed</span></div><h3>' + escapeHtml(event.name || event.title) + '</h3>' +
-        '<div class="kt-stage-facts"><div><small>When</small><strong>' + escapeHtml(when || "Time not set") + '</strong></div><div><small>Owner</small><strong>' + escapeHtml(event.owner || "Owner not set") + '</strong></div>' +
-        (client ? '<div><small>Client</small><strong>' + escapeHtml(client) + '</strong></div>' : '') + '</div>' +
-        (event.nextStep ? '<p><strong>Next move:</strong> ' + escapeHtml(event.nextStep) + '</p>' : "") + link + '</div>';
-    } else {
-      spotlight.innerHTML = '<div class="kt-stage-art" aria-hidden="true"></div><div class="kt-stage-body"><p class="eyebrow">Next up</p><h3>No confirmed event available</h3><p>See Calendar for planned, tentative, or delayed items.</p><a class="kt-action" href="#calendar">Open calendar</a></div>';
+    const weekStart = toLocalISODate(addDays(date, -((date.getDay() + 6) % 7)));
+    const due = selectAttention({...options,filter:"due"}).length;
+    const waiting = selectAttention({...options,filter:"decision"}).length;
+    const blockedCount = selectAttention({...options,filter:"blocked"}).length;
+    const briefEvent = event && event.date.slice(0,10) <= end ? event : null;
+    let commitment = '<p>No confirmed commitment left this week. <a href="#calendar">Open calendar</a></p>';
+    if (briefEvent) {
+      const when = briefEvent.source==="google" ? window.googleCalendar.when(briefEvent) : formatDate(briefEvent.date);
+      const link = briefEvent.source==="google"
+        ? '<button type="button" class="text-action" data-google-event-id="' + escapeHtml(briefEvent.id) + '">View event</button>'
+        : '<button type="button" class="text-action" data-today-event="' + escapeHtml(briefEvent.id) + '">View event</button>';
+      commitment = '<p><strong>Next confirmed:</strong> ' + escapeHtml(briefEvent.name || briefEvent.title) +
+        ' · ' + escapeHtml(when || "Time not set") + (briefEvent.owner ? ' · ' + escapeHtml(briefEvent.owner) : '') + '</p>' + link;
     }
+    spotlight.innerHTML = '<div class="kt-stage-art" aria-hidden="true"></div><div class="kt-stage-body"><p class="eyebrow">Week of ' +
+      escapeHtml(formatDate(weekStart)) + '</p><h3>Weekly Brief</h3><p>' +
+      escapeHtml(owner === "me" ? "My work" : owner ? owner === "unassigned" ? "Unassigned work" : owner + "’s work" : "Team work") +
+      ' · current priorities</p><div class="kt-stage-facts"><div><small>Due this week</small><strong>' + due +
+      '</strong></div><div><small>Waiting on a decision</small><strong>' + waiting +
+      '</strong></div><div><small>Blocked</small><strong>' + blockedCount + '</strong></div></div>' + commitment + '</div>';
 
     roster.innerHTML = state.clients.filter(isActiveClient).map(client => {
       const next = state.actions.filter(visibleTask).filter(item => item.clientIds?.includes(client.id))
