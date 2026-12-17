@@ -82,6 +82,32 @@
   const metric = (label, value, unit = "") => `<div class="artist-metric"><span>${e(label)}</span><strong>${value == null ? "Not entered" : e(Number(value).toLocaleString()) + unit}</strong></div>`;
   const form = (kind, title, body) => `<details class="artist-editor"><summary>${title}</summary><form data-artist-form="${kind}" class="artist-form">${body}<div class="artist-wide"><button class="button button-primary" type="submit">${kind === "draft" ? "Save draft" : "Save to artist profile"}</button></div></form></details>`;
   const entryStamp = (item) => `<small>Manual entry · ${e(item.date || item.createdAt?.slice(0, 10))} · ${e(item.author)}</small>`;
+
+  const setupDefinitions = [["Set up under Kijiji",["Intake form completed and saved","Management agreement signed and on file","Point person and backup named; artist added to the Roster","Group text started with the artist and their Kijiji team","Team inventory done: everyone involved in their career","Current contracts and deals logged (terms, end dates)"]],["Booking",["Booking agent in place, or introductions made","Booking plan written: markets, fee range, live setup, riders"]],["Music and income",["Distribution in place, with the account owned by the artist","Catalogue inventory built: every release, track, and version","Catalogue audit done: metadata, credits, splits, owners","Publishing registered: PRO, MLC, and admin if needed","Master income registered: SoundExchange, Content ID, neighboring rights","Streaming, merch, and fan platforms set up to get paid","Sync and licensing set up (catalogs, library, pitches)"]],["Who Has It and Buy.Live",["Signed up for Who Has It and Buy.Live","Profile, photos, and gifting preferences completed","First brand and gifting opportunities identified"]],["The basics",["Accounts and handles claimed; access documented","Business entity, bank account, and accountant or business manager set","Artist name, logo, and likeness ownership confirmed","Emergency contact and communication preferences on file"]],["Plan",["Goals conversation held with the artist","12–18 month plan written and agreed","Plan items added to the From the Plan block below","Monthly update to the artist scheduled"]]];
+  const setupStatuses = ["Needs confirmation","Verified","Not started","Not applicable"];
+  const showSetup = (client) => new Set(["bobby outside","medusa","schuster","shae universe"]).has(String(client.name || "").trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase());
+  function renderSetup(client, data) {
+    if (!showSetup(client)) return "";
+    if (data.loading || data.error) return `<section class="artist-section"><h3>Artist Setup Checklist</h3><p>${data.error ? "Checklist unavailable. Retry loading the profile." : "Loading checklist…"}</p></section>`;
+    const current = new Map();
+    for (const entry of data.entries) {
+      if (entry.kind === "artist-setup" && !current.has(entry.item)) current.set(entry.item, entry.status);
+    }
+    const count = [...current.values()].filter(status => status === "Verified").length;
+    const canEdit = typeof isAdminUser === "function" && isAdminUser();
+    let index = 0;
+    const sections = setupDefinitions.map(([name, items]) => {
+      const rows = items.map(label => {
+        const item = ++index;
+        const status = current.get(item) || "Needs confirmation";
+        return `<div class="artist-record"><label for="artist-setup-${item}">${e(label)}</label>${canEdit
+          ? `<select id="artist-setup-${item}" data-artist-setup-item="${item}" ${data.busy ? "disabled" : ""}>${setupStatuses.map(value => `<option${status === value ? " selected" : ""}>${e(value)}</option>`).join("")}</select>`
+          : `<span class="status-pill">${e(status)}</span>`}</div>`;
+      }).join("");
+      return `<details class="artist-editor" data-setup-group="${e(name)}"${data.openSetupGroups?.includes(name) ? " open" : ""}><summary>${e(name)}</summary>${rows}</details>`;
+    }).join("");
+    return `<section class="artist-section"><div class="artist-section-head"><h3>Artist Setup Checklist</h3><span class="status-pill">${count} / 26 verified</span></div><p>Point person in dashboard: ${e(client.owner || "Not assigned")}</p><p>Use this list to confirm what’s in place. Only agreed next actions go in the task list.</p>${sections}</section>`;
+  }
   function taskRow(task) {
     return `<button class="artist-record team-task-row" type="button" data-jump-action="${e(task.id)}"><span class="team-task-dot" aria-hidden="true"></span><span><strong>${e(task.title || task.name)}</strong><span class="team-task-context">${e(task.owner || "Owner needed")} · ${task.dueDate ? e(formatDate(task.dueDate)) : "Date needed"}</span></span><span class="status-pill">${e(task.status || "Open")}</span></button>`;
   }
@@ -161,7 +187,7 @@
       panel.innerHTML = `${renderTeam(client, data)}${podcastListeningSection(client)}${typeof renderProjectSummary === "function" ? renderProjectSummary(client) : ""}<div class="artist-metrics">${metric("Open tasks", tasks.filter((t) => !isComplete(t)).length)}${metric("Linked events", events.length)}${metric("Shared files", state.documentsError && !state.documentsLoaded ? null : files.length)}</div><section class="artist-section"><h3>Current priority</h3><p>${e(getClientNextStep(client))}</p><div class="artist-section-head"><h3>Next actions</h3><button class="text-action" type="button" data-overview-roadmap>Open roadmap →</button></div>${tasks.filter(t => !isComplete(t)).slice(0,3).map(taskRow).join("") || empty("No open tasks. Add the next agreed action.")}<details class="artist-bio"><summary>About ${e(client.name)} & official links</summary><p class="artist-prewrap">${e(profile.bio || "Add a short bio and official links so the team has a shared starting point.")}</p><div class="artist-links">${Object.keys(profileLinks).filter((name) => safeUrl(profile[name])).map((name) => `<a href="${e(profile[name])}" target="_blank" rel="noopener noreferrer">${profileLinks[name]} ↗</a>`).join("")}</div></details></section>${typeof renderWriterProjects === "function" ? renderWriterProjects(client) : ""}${form("profile", "Edit bio, photo & official links", area("bio", "Artist bio", profile.bio) + input("photo", "Photo URL (https)", profile.photo, "url") + Object.keys(profileLinks).map((name) => input(name, profileLinks[name] + " URL", profile[name], "url")).join(""))}`;
     } else if (data.tab === 1) {
       const owners = [...new Set(tasks.map(t => t.owner || "Unassigned"))];
-      panel.innerHTML = `<div class="artist-section-head"><h3>Client tasks</h3><button class="button button-primary" data-roadmap-add-task="${e(client.id)}">Add task</button></div><div class="artist-task-filters"><label>Owner<select data-task-owner><option value="">Everyone</option>${owners.map(owner => `<option ${data.taskOwner === owner ? "selected" : ""}>${e(owner)}</option>`).join("")}</select></label><label>Status<select data-task-status>${["Open", "All", "Done", "Waiting"].map(status => `<option ${status === (data.taskStatus || "Open") ? "selected" : ""}>${status}</option>`).join("")}</select></label></div><div data-artist-task-list>${tasks.filter(t => (!data.taskOwner || (t.owner || "Unassigned") === data.taskOwner) && ((data.taskStatus || "Open") === "All" || (data.taskStatus || "Open") === "Open" && !isComplete(t) || data.taskStatus === "Done" && isComplete(t) || data.taskStatus === "Waiting" && /waiting/i.test(t.status))).map(taskRow).join("") || empty("No tasks match these filters.")}</div>`;
+      panel.innerHTML = `${renderSetup(client, data)}<div class="artist-section-head"><h3>${showSetup(client) ? "Next actions" : "Client tasks"}</h3><button class="button button-primary" data-roadmap-add-task="${e(client.id)}">Add task</button></div><div class="artist-task-filters"><label>Owner<select data-task-owner><option value="">Everyone</option>${owners.map(owner => `<option ${data.taskOwner === owner ? "selected" : ""}>${e(owner)}</option>`).join("")}</select></label><label>Status<select data-task-status>${["Open", "All", "Done", "Waiting"].map(status => `<option ${status === (data.taskStatus || "Open") ? "selected" : ""}>${status}</option>`).join("")}</select></label></div><div data-artist-task-list>${tasks.filter(t => (!data.taskOwner || (t.owner || "Unassigned") === data.taskOwner) && ((data.taskStatus || "Open") === "All" || (data.taskStatus || "Open") === "Open" && !isComplete(t) || data.taskStatus === "Done" && isComplete(t) || data.taskStatus === "Waiting" && /waiting/i.test(t.status))).map(taskRow).join("") || empty("No tasks match these filters.")}</div>${showSetup(client) ? '<section class="artist-section"><h3>From the Plan</h3><p>Add plan items after the 12–18 month plan is agreed.</p></section>' : ""}`;
     } else if (data.tab === 5) {
       panel.innerHTML = renderRoadmap(client, tasks, events, data, retainedOpen);
     } else if (data.tab === 6) {
@@ -201,6 +227,27 @@
       } catch (error) { data.message = error.message; }
       finally { data.busy = false; if (cache.get(key) === data && state.selectedClientId === client.id) render(client, host); }
     }; });
+
+    panel.querySelectorAll("[data-artist-setup-item]").forEach((select) => {
+      select.onchange = async () => {
+        if (data.busy) return;
+        const item = Number(select.dataset.artistSetupItem), status = select.value;
+        data.openSetupGroups = Array.from(panel.querySelectorAll("[data-setup-group][open]"), el => el.dataset.setupGroup);
+        data.busy = true; data.message = "Saving checklist…"; render(client, host);
+        try {
+          const result = await api(client.id, { kind: "artist-setup", item, status });
+          data.entries.unshift(result.entry);
+          data.message = "Checklist status saved.";
+        } catch (error) { data.message = error.message; }
+        finally {
+          data.busy = false;
+          if (cache.get(key) === data && state.selectedClientId === client.id) {
+            render(client, host);
+            host.querySelector(`[data-artist-setup-item="${item}"]`)?.focus();
+          }
+        }
+      };
+    });
     panel.querySelectorAll("form").forEach((f) => {
       const saved = data.forms[f.dataset.artistForm];
       if (saved) { Object.entries(saved).forEach(([name, value]) => { if (f.elements[name]) f.elements[name].value = value; }); if (f.closest("details")) f.closest("details").open = true; }

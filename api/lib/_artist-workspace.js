@@ -21,6 +21,11 @@ const date = (value) => {
 };
 function normalizeEntry(body, dashboard, client) {
   const kind = body.kind;
+  if (kind === "artist-setup") {
+    if (!(new Set(["bobby outside","medusa","schuster","shae universe"]).has(String(client.name || "").trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()))) fail("Checklist not enabled for this profile.", 404);
+    if (!Number.isInteger(body.item) || body.item < 1 || body.item > 26 || !["Needs confirmation","Verified","Not started","Not applicable"].includes(body.status)) fail("Choose a valid checklist item and status.");
+    return { kind, item: body.item, status: body.status };
+  }
   if (kind === "profile") return { kind, bio: text(body.bio), website: url(body.website), instagram: url(body.instagram), tiktok: url(body.tiktok), youtube: url(body.youtube), spotify: url(body.spotify), appleMusic: url(body.appleMusic), photo: url(body.photo) };
   if (kind === "team-member") {
     const mode = body.mode;
@@ -116,6 +121,7 @@ async function handleArtistWorkspace({ request, identity, client, dashboard, not
     if (!content) fail("No draft was returned. Please try again.", 502);
     return { content };
   }
+  if (body.kind === "artist-setup" && !identity.isAdmin) fail("Only Kijiji admins can update the checklist.", 403);
   const normalized = normalizeEntry(body, dashboard, client);
   if (normalized.kind === "team-member" && normalized.mode !== "add") {
     const entries = await readEntries(notionRequest, client.id);
