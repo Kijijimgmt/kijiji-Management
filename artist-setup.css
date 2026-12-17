@@ -1,0 +1,39 @@
+/* Artist setup cards: scoped to the client checklist. */
+.artist-setup { --setup-ink:#211b18; --setup-muted:#655a52; --setup-line:#e4dbd3; --setup-accent:#8b4b2c; --setup-surface:#fff; --setup-soft:#fbf6f1; color:var(--setup-ink); }
+.artist-setup .setup-cards { display:grid; gap:9px; min-width:0; }
+.artist-setup .setup-card { margin:0; border:1px solid var(--setup-line); border-radius:15px; background:var(--setup-surface); overflow:hidden; }
+.artist-setup .setup-card summary { display:grid; grid-template-columns:40px minmax(0,1fr) 18px; gap:12px; align-items:center; padding:10px 13px; min-height:54px; cursor:pointer; list-style:none; }
+.artist-setup .setup-card summary::-webkit-details-marker { display:none; }
+.artist-setup .setup-card summary:hover { background:var(--setup-soft); }
+.artist-setup :is(summary,button,select):focus-visible { outline:2px solid var(--setup-accent); outline-offset:-2px; }
+.artist-setup .setup-card-heading { display:grid; gap:2px; }
+.artist-setup .setup-card-heading strong { font-weight:700; color:var(--setup-ink); }
+.artist-setup .setup-card-heading span, .artist-setup .setup-card-foot, .artist-setup .setup-visible { color:var(--setup-muted); font-size:.79rem; }
+.artist-setup .setup-ring { width:40px; height:40px; position:relative; display:grid; place-items:center; font-size:.76rem; }
+.artist-setup .setup-ring svg { position:absolute; inset:0; width:100%; height:100%; fill:none; stroke:var(--setup-line); stroke-width:3; }
+.artist-setup .setup-ring svg .setup-ring-value { stroke:var(--setup-accent); }
+.artist-setup .setup-chevron { width:8px; height:8px; border:solid var(--setup-muted); border-width:0 2px 2px 0; transform:rotate(45deg); transition:transform 150ms; }
+.artist-setup .setup-card[open] .setup-chevron { transform:rotate(225deg); }
+.artist-setup .setup-rows { list-style:none; margin:0; padding:0 13px; border-top:1px solid var(--setup-line); }
+.artist-setup .setup-item { display:grid; grid-template-columns:20px minmax(0,1fr) auto; align-items:center; gap:9px; padding:9px 0; }
+.artist-setup .setup-item + .setup-item { border-top:1px solid var(--setup-line); }
+.artist-setup .setup-item-copy { overflow-wrap:anywhere; }
+.artist-setup .setup-item-copy :is(label,strong) { display:block; font-size:.88rem; font-weight:650; color:var(--setup-ink); }
+.artist-setup .setup-item-copy .team-task-context { margin:2px 0 0; color:var(--setup-muted); font-size:.75rem; }
+.artist-setup .setup-check { display:grid; place-items:center; width:17px; height:17px; border-radius:50%; border:1px solid var(--setup-muted); color:#fff; }
+.artist-setup .setup-check svg { width:14px; height:14px; }
+.artist-setup [data-check-state="verified"] .setup-check { background:var(--setup-accent); border-color:var(--setup-accent); }
+.artist-setup .setup-card-foot { background:var(--setup-soft); padding:7px 13px; border-top:1px solid var(--setup-line); }
+.artist-setup :is(.setup-toolbar,.setup-filters,.setup-item-controls) { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+.artist-setup .setup-toolbar { justify-content:space-between; margin:0 0 9px; }
+.artist-setup .setup-filters button, .artist-setup .setup-item-controls select { min-height:40px; border:1px solid var(--setup-line); border-radius:8px; padding:4px 9px; color:var(--setup-ink); background:var(--setup-surface); font-size:.77rem; }
+.artist-setup .setup-filters button { cursor:pointer; }
+.artist-setup .setup-filters button[aria-pressed="true"] { background:var(--setup-soft); border-color:var(--setup-accent); color:var(--setup-accent); font-weight:700; }
+.artist-setup .setup-initial { display:grid; place-items:center; width:20px; height:20px; border-radius:50%; background:var(--setup-soft); color:var(--setup-accent); font-size:.68rem; font-weight:700; }
+.artist-setup .setup-ownership { margin-top:10px; }
+@media(max-width:640px) {
+  .artist-setup .setup-item { grid-template-columns:20px minmax(0,1fr); }
+  .artist-setup .setup-item-controls { grid-column:2; }
+  .artist-setup :is(.setup-filters button,.setup-item-controls select) { min-height:44px; }
+}
+@media(prefers-reduced-motion:reduce) { .artist-setup .setup-chevron { transition:none; } }

@@ -113,20 +113,53 @@
       20: "Joe: entity, banking, and finance coordination",
       21: "Joe: name, logo, and likeness ownership"
     }[item] || lead);
-    const count = [...current.values()].filter(status => status === "Verified").length;
     const canEdit = typeof isAdminUser === "function" && isAdminUser();
+    const names = [...new Set([client.owner, "Joe", "Max"].filter(Boolean))];
+    const ownerNames = (item) => {
+      const business = [2,6,7,8,9,11,12,13,14,15,18,20,21].includes(item);
+      const digital = [9,13,14,16,17,19].includes(item);
+      const talent = !business && !digital || [7,8,9,15,16,17,18,19].includes(item);
+      return [...new Set([business ? "Joe" : "", digital ? "Max" : "", talent ? client.owner : ""].filter(Boolean))];
+    };
+    const filterOwner = names.includes(data.setupOwner) ? data.setupOwner : "";
     let index = 0;
-    const sections = setupDefinitions.map(([name, items]) => {
-      const rows = items.map(label => {
-        const item = ++index;
-        const status = current.get(item) || "Needs confirmation";
-        return `<div class="artist-record"><div><label for="artist-setup-${item}">${e(label)}</label><p class="team-task-context">${e(checklistOwner(item))}</p></div>${canEdit
-          ? `<select id="artist-setup-${item}" data-artist-setup-item="${item}" ${data.busy ? "disabled" : ""}>${setupStatuses.map(value => `<option${status === value ? " selected" : ""}>${e(value)}</option>`).join("")}</select>`
-          : `<span class="status-pill">${e(status)}</span>`}</div>`;
+    const model = setupDefinitions.map(([name, items]) => [name, items.map(label => {
+      const item = ++index;
+      return { item, label, status: current.get(item) || "Needs confirmation" };
+    })]);
+    const verifiedCount = rows => rows.filter(row => row.status === "Verified").length;
+    const ring = (done, total) => {
+      const percent = total ? Math.round(done * 100 / total) : 0;
+      return `<span class="setup-ring" aria-hidden="true"><svg viewBox="0 0 40 40" focusable="false"><circle cx="20" cy="20" r="16" pathLength="100"/><circle class="setup-ring-value" cx="20" cy="20" r="16" pathLength="100" stroke-dasharray="${percent} 100" transform="rotate(-90 20 20)"/></svg><b>${done}</b></span>`;
+    };
+    const all = model.flatMap(([, rows]) => rows);
+    const count = verifiedCount(all);
+    const groups = model.map(([name, allRows]) => {
+      const shown = filterOwner ? allRows.filter(row => ownerNames(row.item).includes(filterOwner)) : allRows;
+      if (!shown.length) return "";
+      const done = verifiedCount(shown);
+      const open = data.openSetupGroups?.includes(name) || (!data.openSetupGroups && name === setupDefinitions[0][0]);
+      const rows = shown.map(({item, label, status}) => {
+        const verified = status === "Verified";
+        const ids = ownerNames(item);
+        return `<li class="setup-item" data-check-state="${verified ? "verified" : "open"}">
+          <span class="setup-check" aria-hidden="true">${verified ? '<svg viewBox="0 0 16 16" focusable="false"><path d="M3.5 8l3 3 6-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' : ""}</span>
+          <div class="setup-item-copy"><${canEdit ? 'label for="artist-setup-' + item + '"' : 'strong'}>${e(label)}</${canEdit ? "label" : "strong"}><p class="team-task-context">${e(checklistOwner(item))}</p></div>
+          <div class="setup-item-controls">${ids.map(owner => `<span class="setup-initial" title="${e(owner)}" aria-hidden="true">${e(owner.slice(0,1).toUpperCase())}</span>`).join("")}
+          ${canEdit ? `<select id="artist-setup-${item}" data-artist-setup-item="${item}" ${data.busy ? "disabled" : ""}>${setupStatuses.map(value => `<option${status === value ? " selected" : ""}>${e(value)}</option>`).join("")}</select>` : `<span class="status-pill">${e(status)}</span>`}</div>
+        </li>`;
       }).join("");
-      return `<details class="artist-editor" data-setup-group="${e(name)}"${data.openSetupGroups?.includes(name) ? " open" : ""}><summary>${e(name)}</summary>${rows}</details>`;
+      return `<details class="setup-card" data-setup-group="${e(name)}"${open ? " open" : ""}><summary>
+        ${ring(done, shown.length)}<span class="setup-card-heading"><strong>${e(name)}</strong><span>${done} of ${shown.length} verified</span></span><span class="setup-chevron" aria-hidden="true"></span>
+        </summary><ul class="setup-rows">${rows}</ul><div class="setup-card-foot">${shown.length - done} not yet verified</div></details>`;
     }).join("");
-    return `<section class="artist-section"><div class="artist-section-head"><h3>Artist Setup Checklist</h3><span class="status-pill">${count} / 26 verified</span></div>${ownership}<p>Use this list to confirm what’s in place. Only agreed next actions go in the task list.</p>${sections}</section>`;
+    const view = filterOwner ? all.filter(row => ownerNames(row.item).includes(filterOwner)) : all;
+    return `<section class="artist-section artist-setup"><div class="artist-section-head"><h3>Artist Setup Checklist</h3><span class="status-pill">${count} / ${all.length} verified</span></div>
+      <p>Confirm what’s in place here. Use the task list for agreed next actions.</p>
+      <div class="setup-toolbar"><div class="setup-filters" role="group" aria-label="Filter checklist by owner">${["", ...names].map(name => `<button type="button" data-setup-owner="${e(name)}" aria-pressed="${filterOwner === name}"${data.busy ? " disabled" : ""}>${e(name || "All owners")}</button>`).join("")}</div><span class="setup-visible" role="status">${filterOwner ? `${verifiedCount(view)} of ${view.length} verified for ${e(filterOwner)}` : ""}</span></div>
+      <div class="setup-cards">${groups || empty("No checklist items match this owner.")}</div>
+      <details class="artist-editor setup-ownership"><summary>Who owns what</summary>${ownership}</details>
+    </section>`;
   }
 
   const socialPlatforms = { x: "X", facebook: "Facebook", instagram: "Instagram", twitch: "Twitch", tiktok: "TikTok", youtube: "YouTube", website: "Website", spotify: "Spotify", appleMusic: "Apple Music" };
@@ -256,6 +289,16 @@
       finally { data.busy = false; if (cache.get(key) === data && state.selectedClientId === client.id) render(client, host); }
     }; });
 
+    panel.querySelectorAll("[data-setup-owner]").forEach(button => {
+      button.onclick = () => {
+        if (data.busy || data.setupOwner === button.dataset.setupOwner) return;
+        const desired = button.dataset.setupOwner;
+        data.setupOwner = desired;
+        data.openSetupGroups = desired ? setupDefinitions.map(([name]) => name) : [setupDefinitions[0][0]];
+        render(client, host);
+        Array.from(host.querySelectorAll("[data-setup-owner]")).find(el => el.dataset.setupOwner === desired)?.focus();
+      };
+    });
     panel.querySelectorAll("[data-artist-setup-item]").forEach((select) => {
       select.onchange = async () => {
         if (data.busy) return;
