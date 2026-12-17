@@ -90,3 +90,21 @@
 .kt-spotlight .home-news-brief p {line-height:1.5;margin:0}
 .kt-spotlight .home-news-brief a {justify-self:start}
 .kt-weekly-commitment:not(:empty) {margin-top:16px;padding-top:12px;border-top:1px solid var(--kt-edge)}
+
+/* Compact Weekly Brief, retaining the full issue behind its existing link. */
+.kijiji-workspace .kt-spotlight {grid-template-columns:minmax(120px,.33fr) minmax(0,1fr)}
+.kijiji-workspace .kt-spotlight .kt-stage-art {min-height:0}
+.kijiji-workspace .kt-spotlight .kt-stage-body {padding:clamp(12px,1.8vw,19px)}
+.kijiji-workspace .kt-spotlight h3 {font-size:clamp(1.25rem,2.1vw,1.75rem);margin:0}
+.kt-spotlight [data-home-industry] {margin-top:5px}
+.kt-spotlight .home-news-brief {gap:4px}
+.kt-spotlight .home-news-brief h4 {font-size:1.05rem}
+.kt-spotlight .home-news-brief p {line-height:1.4}
+.kt-spotlight .home-news-brief > p:not(.eyebrow), .kt-spotlight .home-news-takeaway p {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.kt-spotlight .home-news-takeaway {margin:0;padding:6px 9px}
+.kt-weekly-commitment:not(:empty) {margin-top:8px;padding-top:6px}
+.kt-weekly-commitment p {margin:0}
+@media(max-width:760px) {
+ .kijiji-workspace .kt-spotlight {grid-template-columns:1fr}
+ .kijiji-workspace .kt-spotlight .kt-stage-art {display:none}
+}
