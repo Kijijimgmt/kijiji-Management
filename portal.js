@@ -1092,6 +1092,40 @@ const renderActions = () => {
   els.actionList.innerHTML = sorted.map(actionCard).join("");
 };
 
+
+const pipelineStatus = (message) => {
+  const status = document.querySelector("[data-pipeline-status]");
+  if (status) status.textContent = message;
+};
+const pipelineCanMove = item => Boolean(state.teamUser && (isAdminUser() || ownerKey(item.owner) === ownerKey(state.teamUser.owner) && ownerKey(state.teamUser.owner)));
+const configuredPipelineStages = Array.from(els.opportunityForm.elements.stage.options, option => option.value).filter(Boolean);
+const pipelineStages = () => [...new Set([...configuredPipelineStages, ...state.opportunities.map(item => item.stage || "New")])];
+const pipelineDestination = stage => configuredPipelineStages.includes(stage);
+let pipelineDragging = "";
+let pipelineMoving = false;
+const clearPipelineDrag = () => {
+  pipelineDragging = "";
+  els.pipelineGrid.querySelectorAll(".is-dragging, .is-drop-target").forEach(node => node.classList.remove("is-dragging", "is-drop-target"));
+};
+const movePipelineOpportunity = async (id, stage) => {
+  const item = state.opportunities.find(row => row.id === id);
+  if (!item || !pipelineCanMove(item) || pipelineMoving || !pipelineDestination(stage) || (item.stage || "New") === stage) return;
+  pipelineMoving = true;
+  pipelineStatus(`Moving ${item.name} to ${stage}…`);
+  try {
+    const { opportunity } = await saveResource({ resource: "opportunity", id, stage, stageOnly: true });
+    if (opportunity?.id !== id || opportunity.stage !== stage) throw new Error("The new stage could not be verified. Refresh and check the card before trying again.");
+    state.opportunities = state.opportunities.map(row => row.id === id ? { ...row, stage: opportunity.stage } : row);
+    renderPipeline();
+    pipelineStatus(`Moved ${item.name} to ${stage}.`);
+  } catch (error) {
+    pipelineStatus(error.message || "Couldn’t move this opportunity.");
+  } finally {
+    pipelineMoving = false;
+    const row = Array.from(els.pipelineGrid.querySelectorAll("[data-pipeline-move]")).find(node => node.dataset.pipelineMove === id);
+    row?.focus();
+  }
+};
 const renderPipeline = () => {
   const query = (document.querySelector('[data-pipeline-search]')?.value || '').toLowerCase();
   const owner = document.querySelector('[data-pipeline-owner]')?.value || '';
@@ -1102,10 +1136,10 @@ const renderPipeline = () => {
   const items = state.opportunities.filter(item => (!clientId || item.clientIds?.includes(clientId)) && (!owner || ownerMatches(item.owner, owner)) && (!query || [item.name,getClientName(item),item.nextStep,item.owner].join(' ').toLowerCase().includes(query)));
   els.pipelineGrid.classList.toggle('pipeline-list-view',list);
   if (!items.length) { renderEmptyList(els.pipelineGrid,"No matching opportunities","Change the filters, or add the next opportunity Kijiji is pursuing."); return; }
-  const card = item => `<button class="compact-card editable-card" type="button" data-opportunity-id="${escapeHtml(item.id)}"><em>${escapeHtml(getClientName(item))}</em><span>${escapeHtml(item.name)}</span><small>${escapeHtml(item.nextStep || "Next action needed")}</small><div class="deal-meta"><b>${escapeHtml(item.owner || "Owner needed")}</b><span>${escapeHtml(item.stage || "New")} ↗</span></div></button>`;
+  const stages = pipelineStages();
+  const card = item => `<div class="pipeline-record"><button ${!list && pipelineCanMove(item) ? 'draggable="true"' : '' } class="compact-card editable-card" type="button" data-opportunity-id="${escapeHtml(item.id)}"><em>${escapeHtml(getClientName(item))}</em><span>${escapeHtml(item.name)}</span><small>${escapeHtml(item.nextStep || "Next action needed")}</small><div class="deal-meta"><b>${escapeHtml(item.owner || "Owner needed")}</b><span>${escapeHtml(item.stage || "New")} ↗</span></div></button>${pipelineCanMove(item) ? `<select data-pipeline-move="${escapeHtml(item.id)}" aria-label="Move ${escapeHtml(item.name)} to another stage"><option value="">Move to…</option>${stages.filter(stage => pipelineDestination(stage) && stage !== (item.stage || "New")).map(stage => `<option value="${escapeHtml(stage)}">${escapeHtml(stage)}</option>`).join("")}</select>` : ""}</div>`;
   if(list) { els.pipelineGrid.innerHTML = items.map(card).join(''); return; }
-  const stages = [...new Set(state.opportunities.map(item=>item.stage || "New"))];
-  els.pipelineGrid.innerHTML = stages.map(stage => `<article class="pipeline-column"><header><h3>${escapeHtml(stage)}</h3><strong>${items.filter(item=>(item.stage || "New")===stage).length}</strong></header><div class="stack-list">${items.filter(item=>(item.stage || "New")===stage).map(card).join('') || '<p class="pipeline-empty">No matching records</p>'}</div></article>`).join('');
+  els.pipelineGrid.innerHTML = stages.map(stage => `<article class="pipeline-column" ${pipelineDestination(stage) ? `data-pipeline-stage="${escapeHtml(stage)}"` : ""}><header><h3>${escapeHtml(stage)}</h3><strong>${items.filter(item=>(item.stage || "New")===stage).length}</strong></header><div class="stack-list">${items.filter(item=>(item.stage || "New")===stage).map(card).join('') || '<p class="pipeline-empty">No matching records</p>'}</div></article>`).join('');
 };
 
 const renderCalendar = () => {
@@ -2545,6 +2579,47 @@ els.actionList.addEventListener("keydown", (event) => {
     }
   }
 });
+
+
+els.pipelineGrid.addEventListener("change", event => {
+  const control = event.target.closest("[data-pipeline-move]");
+  if (!control || !control.value) return;
+  const stage = control.value;
+  control.value = "";
+  movePipelineOpportunity(control.dataset.pipelineMove, stage);
+});
+els.pipelineGrid.addEventListener("dragstart", event => {
+  const card = event.target.closest('[data-opportunity-id][draggable="true"]');
+  if (!card || !event.dataTransfer) return;
+  if (pipelineMoving) { event.preventDefault(); return; }
+  pipelineDragging = card.dataset.opportunityId;
+  event.dataTransfer.effectAllowed = "move";
+  event.dataTransfer.setData("text/plain", pipelineDragging);
+  card.classList.add("is-dragging");
+});
+els.pipelineGrid.addEventListener("dragover", event => {
+  const column = event.target.closest("[data-pipeline-stage]");
+  if (!pipelineDragging || !column || !event.dataTransfer || pipelineMoving) return;
+  const item = state.opportunities.find(row => row.id === pipelineDragging);
+  if (!item || (item.stage || "New") === column.dataset.pipelineStage) return;
+  event.preventDefault();
+  event.dataTransfer.dropEffect = "move";
+  els.pipelineGrid.querySelectorAll(".is-drop-target").forEach(other => other.classList.toggle("is-drop-target", other === column));
+  column.classList.add("is-drop-target");
+});
+els.pipelineGrid.addEventListener("dragleave", event => {
+  const column = event.target.closest("[data-pipeline-stage]");
+  if (column && (!event.relatedTarget || !column.contains(event.relatedTarget))) column.classList.remove("is-drop-target");
+});
+els.pipelineGrid.addEventListener("drop", event => {
+  const column = event.target.closest("[data-pipeline-stage]");
+  const id = pipelineDragging;
+  if (!id || !column) return;
+  event.preventDefault();
+  clearPipelineDrag();
+  movePipelineOpportunity(id, column.dataset.pipelineStage);
+});
+els.pipelineGrid.addEventListener("dragend", clearPipelineDrag);
 
 els.pipelineGrid.addEventListener("click", (event) => {
   const opportunityCardEl = event.target.closest("[data-opportunity-id]");

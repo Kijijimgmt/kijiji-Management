@@ -204,3 +204,13 @@ html[data-theme="dark"] .button-primary{color:#20241f}
 .artist-social-tile {min-width:0;padding:12px;border:1px solid var(--workspace-edge,#ddd);border-radius:12px}
 .artist-social-tile a {display:block;font-weight:650}
 .artist-social-tile .artist-contact-empty {display:block;margin-top:4px}
+
+/* Opportunity stage controls */
+.pipeline-record { display:grid; gap:6px; min-width:0; }
+.pipeline-record .compact-card { width:100%; }
+.pipeline-record .compact-card[draggable="true"] { cursor:grab; }
+.pipeline-record .compact-card.is-dragging { opacity:.55; cursor:grabbing; }
+.work-grid .pipeline-column.is-drop-target { outline:2px dashed var(--orange); outline-offset:-3px; }
+.pipeline-record [data-pipeline-move] { justify-self:end; max-width:100%; min-height:44px; padding:4px 8px; font-size:12px; border:1px solid var(--line); border-radius:8px; color:var(--white); background:var(--espresso); }
+.pipeline-help { margin:0 22px 12px; color:var(--muted); font-size:12px; }
+.pipeline-status:not(:empty) { margin:0 22px 12px; font-size:13px; }
