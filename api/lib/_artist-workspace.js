@@ -22,7 +22,7 @@ const date = (value) => {
 function normalizeEntry(body, dashboard, client) {
   const kind = body.kind;
   if (kind === "artist-setup") {
-    if (!(new Set(["bobby outside","medusa","schuster","shae universe"]).has(String(client.name || "").trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()))) fail("Checklist not enabled for this profile.", 404);
+    if (!/^(active|onboarding)$/i.test(String(client?.status || "").trim())) fail("Checklist not enabled for this profile.", 404);
     if (!Number.isInteger(body.item) || body.item < 1 || body.item > 26 || !["Needs confirmation","Verified","Not started","Not applicable"].includes(body.status)) fail("Choose a valid checklist item and status.");
     return { kind, item: body.item, status: body.status };
   }
