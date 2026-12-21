@@ -10,7 +10,11 @@
   window.clearArtistWorkspace = () => cache.clear();
   window.refreshArtistWorkspace = () => cache.forEach((data) => { data.loadedAt = 1; });
   const photos = { "jason mendoza": "assets/roster-jason-mendoza.jpg", "algee smith": "assets/roster-algee-smith.jpg", "bobby outside": "assets/roster-bobby-outside.jpg", medusa: "assets/roster-medusa.jpg", schuster: "assets/roster-schuster.png" };
-  window.artistRosterPortrait = (client) => photos[client.name.toLowerCase()] ? `<img class="artist-roster-portrait" src="${photos[client.name.toLowerCase()]}" alt="" loading="lazy">` : "";
+  window.artistRosterPortrait = (client) => {
+    const candidate = client.rosterPortrait;
+    const portrait = typeof candidate === "string" && candidate.length <= 106691 && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(candidate) ? candidate : photos[client.name.toLowerCase()];
+    return portrait ? `<img class="artist-roster-portrait" src="${portrait}" alt="" loading="lazy">` : "";
+  };
   const safeUrl = (value) => { try { return new URL(value).protocol === "https:" ? value : ""; } catch { return ""; } };
   const e = (value) => escapeHtml(value == null ? "" : String(value));
   const podcastPlatforms = [
