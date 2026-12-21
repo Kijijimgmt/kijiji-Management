@@ -247,7 +247,8 @@
     legacyTemplate.content.querySelectorAll('.client-roadmap').forEach(node => node.remove());
     const clientDetails = legacyTemplate.innerHTML;
     const profile = data.entries.find((item) => item.kind === "profile") || {};
-    const photo = safeUrl(profile.photo) || photos[client.name.toLowerCase()];
+    const privatePhoto = data.entries.find(item => item.kind === "profile-photo")?.image;
+    const photo = (typeof privatePhoto === "string" && privatePhoto.length <= 106691 && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(privatePhoto) ? privatePhoto : "") || safeUrl(profile.photo) || photos[client.name.toLowerCase()];
     host.innerHTML = `<button type="button" class="text-action workspace-back" data-back-to-roster>← All clients & projects</button><div class="artist-header">${photo ? `<img src="${e(photo)}" alt="${e(client.name)}" class="artist-portrait">` : `<span class="artist-avatar" aria-hidden="true">${e(client.name.slice(0, 1))}</span>`}<div><p class="eyebrow">${typeof isProjectClient === "function" && isProjectClient(client) ? "Project workspace" : "Artist workspace"}</p><h2>${e(client.name)}</h2><p>${e(typeof isProjectClient === "function" && isProjectClient(client) ? getProjectMetadata(client).format : client.category || "Talent")} · ${e(client.owner || "Assign a team member")}</p>${assetFolderButton(client)}</div><span class="status-pill">${e(client.status)}</span></div>
       <nav class="artist-tabs" aria-label="Artist profile sections">${tabs.map((tab, index) => `<button type="button" data-artist-tab="${index}" aria-current="${index === data.tab ? "page" : "false"}">${tab}</button>`).join("")}</nav>
       ${contacts(client, profile, data)}
