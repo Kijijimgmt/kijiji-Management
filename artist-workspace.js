@@ -97,7 +97,7 @@
       if (entry.kind === "artist-setup" && !current.has(entry.item)) current.set(entry.item, entry.status);
     }
     const lead = client.owner || "Talent lead not assigned";
-    const ownership = `<div class="artist-contact-grid"><div><h4>Talent lead: ${e(lead)}</h4><p>Owns the artist relationship, intake, goals, gathering decisions and approved assets, and following through on commitments.</p></div><div><h4>Business and finance: Joe</h4><p>Owns agreements, deal terms, budgets, and business and money follow-up across all Kijiji clients.</p></div><div><h4>Digital owner: Max</h4><p>Owns websites and hosting, dashboard and digital access, approved platform setup and publishing, and analytics. Designs and documents the podcast distribution workflow but does not run it.</p></div></div><p>Collaborate as needed. The named owner is responsible for moving the work forward.</p>`;
+    const ownership = `<div class="artist-contact-grid"><div><h4>Talent lead: ${e(lead)}</h4><p>Owns the artist relationship, intake, goals, gathering decisions and approved assets, and following through on commitments.</p></div><div><h4>Business and finance: Joe</h4><p>Owns agreements, deal terms, budgets, and business and money follow-up across all Kijiji clients.</p></div><div><h4>Digital owner: Max</h4><p>Owns websites and hosting, dashboard and digital access, approved platform setup and publishing, and analytics.</p></div></div><p>Collaborate as needed. The named owner is responsible for moving the work forward.</p>`;
     const checklistOwner = (item) => ({
       2: "Joe: management agreement",
       6: "Joe: contracts and deal terms",
