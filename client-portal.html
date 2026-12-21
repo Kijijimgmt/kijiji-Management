@@ -34,7 +34,7 @@
         document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "light" ? "#f6f2eb" : "#060504");
       })();
     </script>
-    <link rel="stylesheet" href="portal.css?v=20261111-home-brief" />
+    <link rel="stylesheet" href="portal.css?v=20261221-interactive-tour" />
   <link rel="stylesheet" href="workspace-design.css?v=20261217-artist-events-card">
     <link rel="stylesheet" href="artist-setup.css?v=20261217-checklist-cards">
     <link rel="stylesheet" href="today-view.css?v=20261217-brief-photo-visible">
@@ -422,7 +422,7 @@
                 <h2 id="guidance-title">Help &amp; onboarding</h2><p class="section-support">A little guidance when you need it.</p>
               </div>
             </div>
-            <div class="help-actions"><button class="button button-primary" type="button" data-start-tour data-requires-access>Take dashboard tour</button><button class="button button-secondary" type="button" data-show-quick-start data-requires-access>Getting started</button></div><div class="guidance-grid">
+            <div class="help-actions"><button class="button button-primary" type="button" data-start-tour data-requires-access>Start interactive tour</button><button class="button button-secondary" type="button" data-show-quick-start data-requires-access>Getting started</button></div><div class="guidance-grid">
               <article>
                 <h3>Track</h3>
                 <p>Client name/type, owner, lifecycle stage, next move/date, key contacts, offer or scope, project progress, approvals, blockers, and high-level notes.</p>
@@ -840,12 +840,16 @@
     </dialog>
 
     <div class="tour-overlay" data-tour-overlay hidden>
-      <div class="tour-scrim" aria-hidden="true"></div>
+      <div class="tour-scrim" aria-hidden="true"><div class="tour-spotlight" data-tour-spotlight hidden></div></div>
       <section class="tour-card" role="dialog" aria-modal="true" aria-labelledby="tour-title" aria-describedby="tour-description">
-        <div class="tour-progress"><span data-tour-progress>Dashboard guide</span><button type="button" class="text-action" data-tour-skip>Skip tour</button></div>
+        <div class="tour-progress"><span data-tour-progress aria-live="polite">Dashboard guide</span><button type="button" class="text-action" data-tour-skip>Exit tour</button></div>
+        <progress class="tour-meter" aria-label="Tour progress" data-tour-meter value="1" max="8"></progress>
+        <nav class="tour-jumps" aria-label="Jump to a tour stop" data-tour-jumps></nav>
         <p class="eyebrow" data-tour-eyebrow>Welcome</p>
         <h2 id="tour-title" data-tour-title>Your guide to the Kijiji dashboard</h2>
         <p id="tour-description" data-tour-description>Learn what needs attention, where decisions happen, and how to keep your partners informed.</p>
+        <div class="tour-demo" role="group" aria-label="Try this step" data-tour-demo hidden></div>
+        <div class="tour-feedback" data-tour-feedback role="status"></div>
         <div class="tour-actions">
           <button class="button button-secondary" type="button" data-tour-back>Back</button>
           <button class="button button-primary" type="button" data-tour-next>Start tour</button>
@@ -858,7 +862,7 @@
     <script src="artist-workspace.js?v=20261221-roster-private-portraits"></script>
     <script src="file-library.js?v=20261122-organized"></script>
     <script src="document-preview.js?v=20261122-pdf"></script>
-    <script src="portal.js?v=workspace-20261217-brief-photo-visible"></script>
+    <script src="portal.js?v=workspace-20261221-interactive-tour"></script>
     <script src="today-view.js?v=20261217-industry-in-weekly"></script>
     <script src="strategy-format.js?v=20261027-evidence"></script>
     <script src="strategy-export.js?v=20261027-download"></script>
