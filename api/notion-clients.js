@@ -1061,6 +1061,17 @@ module.exports = async (request, response) => {
     if (request.method === "GET") {
       const dashboard = await listDashboard();
       const scoped = filterDashboardForIdentity(dashboard, identity);
+      // Only attach the private thumbnail to a client already visible to this identity.
+      const portraitClient = scoped.clients.find(client => client.id === "ef2f9aee-7d34-4a3d-88f9-9ea3c5b60786");
+      const attachRosterPortrait = async () => {
+        if (!portraitClient) return;
+        try {
+          const { readEntries } = require("./lib/_artist-workspace");
+          const entry = (await readEntries(notionRequest, portraitClient.id)).find(item => item.kind === "profile-photo");
+          if (typeof entry?.image === "string" && entry.image.length <= 106691 && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(entry.image)) portraitClient.rosterPortrait = entry.image;
+        } catch { /* The roster remains usable if the optional image is unavailable. */ }
+      };
+      const rosterPortraitReady = attachRosterPortrait();
       scoped.teamMeeting = require("./lib/_team-meeting");
       try {
         scoped.googleCalendar = await require("./lib/_google-calendar").readCalendar(scoped, identity);
@@ -1068,6 +1079,7 @@ module.exports = async (request, response) => {
         scoped.googleCalendar = { links: [], connection: { status: "error", message: "Google schedules are temporarily unavailable. Internal events remain available." }, canManage: identity.isAdmin && identity.authMode === "supabase" };
       }
       response.setHeader("Cache-Control", "private, no-store");
+      await rosterPortraitReady;
       json(response, 200, scoped);
       return;
     }
