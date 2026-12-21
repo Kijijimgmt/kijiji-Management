@@ -174,6 +174,9 @@ let calendarCursor = new Date(today.getFullYear(), today.getMonth(), today.getDa
 let tourIndex = 0;
 let activeTourSteps = [];
 let tourReturnFocus = null;
+let tourFrame = 0;
+let tourRestore = null;
+let tourClientId = '';
 
 const escapeHtml = (value) =>
   String(value || "")
@@ -335,6 +338,7 @@ const setProtectedAccess = (isAvailable) => {
 };
 
 const showAccessPanel = (message = "", mode = "") => {
+  if (els.tourOverlay && !els.tourOverlay.hidden) closeTour({ completed: false });
   els.accessPanel.hidden = false;
   els.dashboard.hidden = true;
   setProtectedAccess(false);
@@ -1510,15 +1514,26 @@ const renderNotifications = () => {
 };
 
 const tourSteps = [
-  { eyebrow: "Your day", title: "Start on Today", description: "See tasks needing attention and upcoming commitments. Choose My work to focus on your assignments. The industry brief and team Zoom link are here too.", selector: ".home-heading", hash: "my-work" },
-  { eyebrow: "Clients", title: "One place for each client", description: "Open a profile for their overview, roadmap, tasks, events, socials, files and meetings. Open Projects in the Talent section for the production slate.", selector: "#clients", hash: "clients" },
-  { eyebrow: "Tasks", title: "Make the next action clear", description: "Open or add a task with a client, owner and due date. Attach the relevant contract or file. Use Needs Approval for a decision and Done when finished.", selector: "#actions", hash: "work" },
-  { eyebrow: "Opportunities", title: "Track what Kijiji is pursuing", description: "Keep pitches, inquiries and deals here, separate from tasks. Open an opportunity to update its owner, stage and next action. Switch between pipeline and list views.", selector: "#opportunities", hash: "opportunities" },
-  { eyebrow: "Calendar", title: "Check commitments and sync status", description: "Filter by client and check the last successful Google sync. Google events open for viewing; adding to a client’s calendar requires editing permission and setup. Internal Kijiji dates stay separate.", selector: "#calendar", hash: "calendar" },
-  { eyebrow: "Files", title: "Find the right document", description: "In Files, open Team Templates, Client Files or Project Files. Preview a document, choose a download format, or use a template to create a separate client copy. Tasks can link to these files.", selector: "#files", hash: "files" },
-  { eyebrow: "Intake & reports", title: "Review what clients tell us", description: "In Intake & reports, review Jotform answers and open the client’s shared strategy. The latest industry brief is on Today; earlier issues stay here.", selector: "#reports", hash: "reports" },
-  { eyebrow: "You’re ready", title: "Help is always nearby", description: "Replay this tour from Help. Check the bell for team updates and use Account to choose your appearance. Start each day on Today.", selector: "[data-nav-icon=help]", hash: "my-work" }
+  { label: "Today", title: "Find what needs your attention", description: "Try My work to see your assignments, or switch back to Team work. The brief and team meeting are on this page too.", selector: ".kt-panel:has([data-home-owner]) .kt-panel-head", hash: "my-work", demo: "owner" },
+  { label: "Roster", title: "Open a client workspace", description: "Choose a client below to see their contact card, asset folder, and workspace tabs.", selector: "[data-client-rows] .client-card", hash: "clients", demo: "roster" },
+  { label: "Client tasks", title: "Find the checklist and Add task", description: "The client’s Tasks tab holds their setup checklist and next actions. Jump to Add task when you’re ready. The tour won’t create a task.", selector: "[data-client-detail] .artist-section-head:has([data-roadmap-add-task])", hash: "clients", artistTab: 1, demo: "add" },
+  { label: "Team tasks", title: "See what’s waiting for a decision", description: "Try the Needs approval filter in the team queue. You can also find overdue, completed, and unassigned work here.", selector: ".task-queue-filters", hash: "work", demo: "queue" },
+  { label: "Opportunities", title: "View the pipeline your way", description: "Switch between Pipeline and List. This changes the view, not the stage of any opportunity.", selector: ".opportunity-toolbar", hash: "opportunities", demo: "pipeline" },
+  { label: "Calendar", title: "See the week or the month", description: "Switch calendar views to see upcoming sessions, launches, and internal deadlines.", selector: ".calendar-toolbar", hash: "calendar", demo: "calendar" },
+  { label: "Files", title: "Find a template or client file", description: "Try switching between Team Templates and Client Files. Project Files is next to them.", selector: "[data-files-areas]", hash: "files", demo: "files" },
+  { label: "Reports", title: "Find intake answers and past briefs", description: "Intake & reports holds client assessments and the industry brief archive. Replay this walkthrough anytime from Help.", selector: ".reports-summary", hash: "reports" }
 ];
+
+const tourVisible = (el) => Boolean(el && !el.closest("[hidden]") && el.getClientRects().length);
+const tourQuery = (selector) => [...document.querySelectorAll(selector)].find(tourVisible);
+const tourSelect = (selector, value) => {
+  const control = tourQuery(selector);
+  if (!control || ![...control.options].some((option) => option.value === value)) return false;
+  control.value = value;
+  control.dispatchEvent(new Event("change", { bubbles: true }));
+  return true;
+};
+const tourClients = () => state.clients.filter(isActiveClient);
 
 const getTourStorageKey = () => `kijiji-dashboard-tour-v4:${state.teamUser?.email || "team"}`;
 const getQuickStartStorageKey = () => `kijiji-dashboard-quick-start-v1:${state.teamUser?.email || "team"}`;
@@ -1554,56 +1569,161 @@ const setTourComplete = () => {
   }
 };
 
-const clearTourHighlight = () => {
-  document.querySelector(".tour-highlight")?.classList.remove("tour-highlight");
+const tourStatus = (message) => { $("[data-tour-feedback]").textContent = message; };
+
+const positionTourSpotlight = (scroll = false) => {
+  window.cancelAnimationFrame(tourFrame);
+  tourFrame = window.requestAnimationFrame(() => {
+    const step = activeTourSteps[tourIndex];
+    if (!step || els.tourOverlay.hidden) return;
+    const target = step.demo === "roster"
+      ? [...document.querySelectorAll(step.selector)].find((card) => card.dataset.clientId === tourClientId && tourVisible(card)) || tourQuery(step.selector)
+      : tourQuery(step.selector);
+    const hole = $("[data-tour-spotlight]");
+    const place = () => {
+      if (els.tourOverlay.hidden || activeTourSteps[tourIndex] !== step) return;
+      const r = target?.getBoundingClientRect();
+      const vw = document.documentElement.clientWidth, vh = window.innerHeight;
+      const left = Math.max(4, (r?.left || 0) - 5), top = Math.max(4, (r?.top || 0) - 5);
+      const right = Math.min(vw - 4, (r?.right || 0) + 5), bottom = Math.min(vh - 4, (r?.bottom || 0) + 5);
+      const visible = tourVisible(target) && right > left && bottom > top;
+      hole.hidden = !visible;
+      if (visible) {
+        Object.assign(hole.style, { left: left + "px", top: top + "px", width: (right - left) + "px", height: (bottom - top) + "px" });
+        const card = $("[data-tour-overlay] .tour-card");
+        card.classList.toggle("tour-card-top", vh - bottom < card.offsetHeight + 32 && top > vh - bottom);
+      }
+    };
+    if (scroll && target) { target.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" }); tourFrame = window.requestAnimationFrame(place); }
+    else place();
+  });
 };
 
 const renderTourStep = () => {
   const step = activeTourSteps[tourIndex];
   if (!step || !els.tourOverlay) return;
-  clearTourHighlight();
+  $("[data-tour-spotlight]").hidden = true;
   window.location.hash = step.hash;
   setActiveView();
-  if (step.hash === "clients") {
-    document.body.classList.toggle("client-workspace-open", step.artistTab != null);
-    if (step.artistTab != null) { renderDetail(); window.showArtistTourTab?.(step.artistTab); }
+  document.body.classList.toggle("client-workspace-open", step.artistTab != null);
+  if (step.artistTab != null) {
+    if (getClient(tourClientId)) state.selectedClientId = tourClientId;
+    renderDetail();
+    window.showArtistTourTab?.(step.artistTab);
   }
-  const more = document.querySelector(".nav-more");
-  if (more) more.open = step.selector === ".nav-more";
-  const account = document.querySelector(".account-menu"); if (account) account.open = step.selector === ".account-menu";
-  els.tourProgress.textContent = `${tourIndex + 1} of ${activeTourSteps.length}`;
-  els.tourEyebrow.textContent = step.eyebrow;
+  $$(".nav-more").forEach((menu) => { menu.open = false; });
+  const account = $(".account-menu"); if (account) account.open = false;
+  els.tourProgress.textContent = `Step ${tourIndex + 1} of ${activeTourSteps.length}`;
+  $("[data-tour-meter]").max = activeTourSteps.length;
+  $("[data-tour-meter]").value = tourIndex + 1;
+  els.tourEyebrow.textContent = step.label;
   els.tourTitle.textContent = step.title;
   els.tourDescription.textContent = step.description;
   els.tourBack.hidden = tourIndex === 0;
-  els.tourNext.textContent = tourIndex === activeTourSteps.length - 1 ? "Finish" : "Next";
+  els.tourNext.textContent = tourIndex === activeTourSteps.length - 1 ? "Finish tour" : "Next";
+  tourStatus("");
 
-  window.requestAnimationFrame(() => {
-    if (els.tourOverlay.hidden || activeTourSteps[tourIndex] !== step) return;
-    const target = document.querySelector(step.selector);
-    if (target && !target.closest("[hidden]")) {
-      target.classList.add("tour-highlight");
-      target.scrollIntoView({ behavior: "smooth", block: "center" });
-    }
+  const jumps = $("[data-tour-jumps]");
+  if (!jumps.childElementCount) {
+    activeTourSteps.forEach((item, index) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = item.label;
+      button.addEventListener("click", () => { tourIndex = index; renderTourStep(); });
+      jumps.append(button);
+    });
+  }
+  [...jumps.children].forEach((button, index) => button.setAttribute("aria-current", index === tourIndex ? "step" : "false"));
+  const demo = $("[data-tour-demo]");
+  demo.replaceChildren();
+  const addButton = (label, action) => {
+    const button = document.createElement("button");
+    button.type = "button"; button.className = "button button-secondary"; button.textContent = label;
+    button.addEventListener("click", action);
+    demo.append(button);
+  };
+  const toggleView = (selector, label) => addButton(label, () => {
+    const target = tourQuery(selector);
+    if (!target || target.disabled) return tourStatus("That control isn’t available in this view.");
+    target.click(); tourStatus(label + " selected."); positionTourSpotlight();
   });
+  if (step.demo === "owner") {
+    addButton("My work", () => { if (tourSelect("[data-home-owner]", "me")) tourStatus("Showing your assignments."); });
+    addButton("Team work", () => { if (tourSelect("[data-home-owner]", "")) tourStatus("Showing team assignments."); });
+  } else if (step.demo === "roster" && tourClients().length) {
+    const select = document.createElement("select");
+    select.setAttribute("aria-label", "Client to open in the walkthrough");
+    tourClients().forEach((client) => select.add(new Option(client.name || "Client", client.id)));
+    select.value = getClient(tourClientId) ? tourClientId : select.options[0].value;
+    select.addEventListener("change", () => { tourClientId = select.value; positionTourSpotlight(true); });
+    demo.append(select);
+    addButton("Open client", () => {
+      tourClientId = select.value;
+      const next = activeTourSteps.findIndex((item) => item.artistTab === 1);
+      if (next >= 0) { tourIndex = next; renderTourStep(); els.tourNext.focus(); }
+    });
+  } else if (step.demo === "add") {
+    const addTask = tourQuery("[data-client-detail] [data-roadmap-add-task]");
+    if (addTask && !addTask.disabled) addButton("Go to Add task", () => {
+      closeTour();
+      const liveButton = tourQuery("[data-client-detail] [data-roadmap-add-task]");
+      liveButton?.scrollIntoView({ block: "center", behavior: "instant" });
+      liveButton?.focus({ preventScroll: true });
+    });
+  } else if (step.demo === "queue") {
+    addButton("Needs approval", () => { if (tourSelect("[data-task-queue-filter]", "approval")) tourStatus("Showing tasks that need approval."); });
+    addButton("Open tasks", () => { if (tourSelect("[data-task-queue-filter]", "open")) tourStatus("Showing open tasks."); });
+  } else if (step.demo === "pipeline") {
+    toggleView('[data-pipeline-view="board"]', "Pipeline");
+    toggleView('[data-pipeline-view="list"]', "List");
+  } else if (step.demo === "calendar") {
+    toggleView('[data-calendar-view="week"]', "Week");
+    toggleView('[data-calendar-view="month"]', "Month");
+  } else if (step.demo === "files") {
+    toggleView('[data-files-area="templates"]', "Team Templates");
+    toggleView('[data-files-area="clients"]', "Client Files");
+  }
+  demo.hidden = !demo.childElementCount;
+  positionTourSpotlight(true);
 };
 
 const closeTour = ({ completed = true } = {}) => {
-  if (!els.tourOverlay) return;
+  if (!els.tourOverlay || els.tourOverlay.hidden) return;
   if (completed) setTourComplete();
-  clearTourHighlight();
+  window.cancelAnimationFrame(tourFrame);
   els.tourOverlay.hidden = true;
   document.body.classList.remove("tour-open");
-  const focusTarget = tourReturnFocus?.checkVisibility?.() ? tourReturnFocus : els.workspaceTitle;
-  focusTarget?.focus?.({ preventScroll: true });
+  $(".portal-shell").inert = false;
+  if (tourRestore) {
+    const { owner, queue, pipeline, calendar, files } = tourRestore;
+    const restoreSelect = (selector, value) => {
+      const control = $(selector);
+      if (control && value != null && control.value !== value) {
+        control.value = value;
+        control.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+    };
+    restoreSelect("[data-home-owner]", owner);
+    restoreSelect("[data-task-queue-filter]", queue);
+    [pipeline, calendar, files].forEach((button) => { if (button?.getAttribute("aria-pressed") === "false") button.click(); });
+    tourRestore = null;
+  }
+  (tourVisible(tourReturnFocus) ? tourReturnFocus : els.workspaceTitle)?.focus?.({ preventScroll: true });
 };
 
 const startTour = (trigger = null) => {
-  if (!els.tourOverlay || els.dashboard.hidden) return;
+  if (!els.tourOverlay || !els.tourOverlay.hidden || els.dashboard.hidden || !state.teamUser) return;
   tourReturnFocus = trigger || document.activeElement;
-  activeTourSteps = tourSteps.filter((step) => step.artistTab == null || state.clients.length > 0);
+  activeTourSteps = tourSteps.filter((step) => step.artistTab == null || tourClients().length > 0);
+  tourClientId = (tourClients().find((client) => client.id === state.selectedClientId) || tourClients()[0])?.id || "";
+  tourRestore = {
+    owner: $("[data-home-owner]")?.value, queue: $("[data-task-queue-filter]")?.value,
+    pipeline: $('[data-pipeline-view][aria-pressed="true"]'), calendar: $('[data-calendar-view][aria-pressed="true"]'), files: $('[data-files-area][aria-pressed="true"]')
+  };
   tourIndex = 0;
+  $("[data-tour-jumps]").replaceChildren();
   els.tourOverlay.hidden = false;
+  $(".portal-shell").inert = true;
   document.body.classList.add("tour-open");
   renderTourStep();
   els.tourNext.focus();
@@ -2701,6 +2821,7 @@ els.tourNext?.addEventListener("click", () => {
 els.tourBack?.addEventListener("click", () => {
   tourIndex = Math.max(0, tourIndex - 1);
   renderTourStep();
+  if (els.tourBack.hidden) els.tourNext.focus();
 });
 els.tourSkip?.addEventListener("click", () => closeTour());
 els.tourOverlay?.addEventListener("keydown", (event) => {
@@ -2710,7 +2831,7 @@ els.tourOverlay?.addEventListener("keydown", (event) => {
     return;
   }
   if (event.key !== "Tab") return;
-  const focusable = [els.tourSkip, els.tourBack, els.tourNext].filter((item) => item && !item.hidden);
+  const focusable = [...els.tourOverlay.querySelectorAll("button, select")].filter((item) => tourVisible(item) && !item.disabled);
   const first = focusable[0];
   const last = focusable[focusable.length - 1];
   if (event.shiftKey && document.activeElement === first) {
@@ -2721,6 +2842,8 @@ els.tourOverlay?.addEventListener("keydown", (event) => {
     first.focus();
   }
 });
+window.addEventListener("resize", () => { if (!els.tourOverlay?.hidden) positionTourSpotlight(); });
+window.addEventListener("scroll", () => { if (!els.tourOverlay?.hidden) positionTourSpotlight(); }, { passive: true, capture: true });
 els.markNotificationsRead?.addEventListener("click", (event) => {
   event.preventDefault();
   markNotificationsRead();
@@ -2768,6 +2891,7 @@ const initializeAuth = async () => {
       await loadDashboard({ fromAuth: true });
     }
     if (event === "SIGNED_OUT") {
+      closeTour({ completed: false });
       filePreview?.clear();
   if (templateDialog?.open) templateDialog.close();
       window.clearArtistWorkspace?.();
