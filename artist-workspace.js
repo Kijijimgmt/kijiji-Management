@@ -159,9 +159,9 @@
     const view = filterOwner ? all.filter(row => ownerNames(row.item).includes(filterOwner)) : all;
     return `<section class="artist-section artist-setup"><div class="artist-section-head"><h3>Artist Setup Checklist</h3><span class="status-pill">${count} / ${all.length} verified</span></div>
       <p>Confirm what’s in place here. Mark items that don’t fit this client as Not applicable. Use the task list for agreed next actions.</p>
+      <details class="artist-editor setup-ownership"><summary>Who owns what</summary>${ownership}</details>
       <div class="setup-toolbar"><div class="setup-filters" role="group" aria-label="Filter checklist by owner">${["", ...names].map(name => `<button type="button" data-setup-owner="${e(name)}" aria-pressed="${filterOwner === name}"${data.busy ? " disabled" : ""}>${e(name || "All owners")}</button>`).join("")}</div><span class="setup-visible" role="status">${filterOwner ? `${verifiedCount(view)} of ${view.length} verified for ${e(filterOwner)}` : ""}</span></div>
       <div class="setup-cards">${groups || empty("No checklist items match this owner.")}</div>
-      <details class="artist-editor setup-ownership"><summary>Who owns what</summary>${ownership}</details>
     </section>`;
   }
 
