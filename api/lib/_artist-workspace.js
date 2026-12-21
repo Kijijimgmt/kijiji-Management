@@ -27,7 +27,7 @@ function normalizeEntry(body, dashboard, client) {
     return { kind, item: body.item, status: body.status };
   }
   if (kind === "social-links") {
-    const platforms = { x: ["x.com", "twitter.com"], facebook: ["facebook.com"], instagram: ["instagram.com"], twitch: ["twitch.tv"], tiktok: ["tiktok.com"], youtube: ["youtube.com", "youtu.be"], website: null, spotify: ["open.spotify.com"], appleMusic: ["music.apple.com"] };
+    const platforms = { x: ["x.com", "twitter.com"], facebook: ["facebook.com"], instagram: ["instagram.com"], twitch: ["twitch.tv"], tiktok: ["tiktok.com"], youtube: ["youtube.com", "youtu.be"], website: null, spotify: ["open.spotify.com"], appleMusic: ["music.apple.com"], whoHasIt: ["whohasit.co"] };
     return { kind, ...Object.fromEntries(Object.entries(platforms).flatMap(([k,hosts]) => {
       if (!Object.hasOwn(body, k)) return [];
       const value = text(body[k], 501);
@@ -35,6 +35,7 @@ function normalizeEntry(body, dashboard, client) {
       if (value.length > 500) fail("Use a shorter social profile URL.");
       const clean = new URL(url(value));
       const hostname = clean.hostname.replace(/^(?:www\.|m\.)/i, "");
+      if (k === "whoHasIt" && !/^\/shop\/[^/]+\/?$/.test(clean.pathname)) fail("Enter a Who Has It shop link.");
       if ((hosts && (!hosts.includes(hostname) || clean.pathname === "/")) || clean.username || clean.password || clean.port) fail("Enter a profile link for " + k + ".");
       return [[k, clean.href]];
     })) };
@@ -140,7 +141,7 @@ async function handleArtistWorkspace({ request, identity, client, dashboard, not
   if (normalized.kind === "social-links") {
     const entries = await readEntries(notionRequest, client.id);
     const existing = entries.find(item => item.kind === "social-links") || {};
-    for (const key of ["x","facebook","instagram","twitch","tiktok","youtube","website","spotify","appleMusic"]) {
+    for (const key of ["x","facebook","instagram","twitch","tiktok","youtube","website","spotify","appleMusic","whoHasIt"]) {
       if (!Object.hasOwn(normalized, key) && Object.hasOwn(existing, key)) normalized[key] = existing[key];
     }
   }
