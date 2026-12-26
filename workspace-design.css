@@ -249,3 +249,18 @@ html[data-theme="dark"] .button-primary{color:#20241f}
 .artist-event-history summary {font-size:.8rem;cursor:pointer}
 .artist-ticket-section {margin-top:10px}
 @media(max-width:600px){.artist-event-head button {min-height:44px}.artist-event-open {align-items:flex-start;flex-wrap:wrap}.artist-event-badges {justify-content:flex-start}}
+
+/* Current artist strategy: private notes rendered in the Overview. */
+.artist-strategy{border-top:3px solid var(--orange);overflow-wrap:anywhere}
+.artist-strategy .artist-section-head{align-items:flex-start;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.artist-strategy .artist-section-head h3{font-size:1.18rem}
+.artist-strategy h4{font-size:.9rem;line-height:1.35;margin:0 0 6px}
+.artist-strategy p{margin:0;line-height:1.55}
+.artist-strategy-lead{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}
+.artist-strategy-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px;margin-bottom:18px}
+.artist-strategy-grid>section,.artist-strategy-actions>li{border:1px solid var(--line);border-radius:10px;padding:12px;min-width:0}
+.artist-strategy-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;list-style:none;padding:0;margin:0;counter-reset:strategy}
+.artist-strategy-actions>li{counter-increment:strategy}
+.artist-strategy-actions>li strong{display:block;margin-bottom:6px;font-size:.85rem}
+.artist-strategy-actions>li strong::before{content:counter(strategy,decimal-leading-zero) " · ";color:var(--orange)}
+.artist-strategy p.artist-strategy-source{border-top:1px solid var(--line);padding-top:10px;margin-top:14px;font-size:.75rem;opacity:.8}
