@@ -40,6 +40,41 @@
     const title = placement === "socials" ? "Podcast links" : "Listen to the Bobby Outside Podcast";
     return `<section class="artist-section" aria-labelledby="bobby-podcast-links-title"><h3 id="bobby-podcast-links-title">${title}</h3><div class="meeting-actions">${links.join("")}</div></section>`;
   }
+  // Render only the current strategy block from authenticated notes; never embed artist data in assets.
+  function artistStrategy(client) {
+    if (String(client.name || "").trim().toLowerCase() !== "schuster") return null;
+    const notes = String(client.notes || "").replace(/\r\n/g, "\n");
+    const start = notes.search(/^2027 ARTIST DISCOVERY UPDATE\s*\|[^\n]*$/m);
+    if (start < 0) return null;
+    const tail = notes.slice(start);
+    const history = tail.search(/^HISTORICAL PLAN\b.*$/m);
+    const current = (history < 0 ? tail : tail.slice(0, history)).trim();
+    const labels = [
+      ["CREATIVE DIRECTION", "Creative direction"],
+      ["ARTIST-REPORTED AUDIENCE (DEC 2026 DOCUMENT, NOT CURRENT VERIFIED COUNTS)", "Audience · artist-reported"],
+      ["BUSINESS / RIGHTS TO VERIFY (ARTIST-REPORTED)", "Business & rights to verify"],
+      ["NEXT THREE ACTIONS (PROPOSED; NO NEW COMMITMENTS)", "Next three actions · proposed"]
+    ];
+    const lines = current.split("\n");
+    const positions = labels.map(([marker]) => lines.findIndex(line => line.trim() === marker));
+    if (positions.some((position, index) => position < 1 || (index > 0 && position <= positions[index - 1]))) return null;
+    const sections = labels.map(([, label], index) => ({
+      label, body: lines.slice(positions[index] + 1, positions[index + 1] ?? lines.length).join("\n").trim()
+    }));
+    if (sections.some(section => !section.body)) return null;
+    return { sections, source: lines.slice(1, positions[0]).join("\n").trim(), date: lines[0].split("|").slice(1).join("|").trim(), remainder: (notes.slice(0, start) + (history < 0 ? "" : tail.slice(history))).trim() };
+  }
+  function renderArtistStrategy(strategy) {
+    if (!strategy) return "";
+    const [direction, audience, business, actions] = strategy.sections;
+    return `<section class="artist-section artist-strategy" aria-labelledby="artist-strategy-heading">
+      <div class="artist-section-head"><div><p class="eyebrow">Artist discovery · ${e(strategy.date)}</p><h3 id="artist-strategy-heading">2027 Artist Strategy</h3></div><span class="status-pill">For team review</span></div>
+      <div class="artist-strategy-lead"><h4>${e(direction.label)}</h4><p class="artist-prewrap">${e(direction.body)}</p></div>
+      <div class="artist-strategy-grid"><section><h4>${e(audience.label)}</h4><p class="artist-prewrap">${e(audience.body)}</p></section><section><h4>${e(business.label)}</h4><p class="artist-prewrap">${e(business.body)}</p></section></div>
+      <h4>${e(actions.label)}</h4><ol class="artist-strategy-actions">${actions.body.split(/\n+/).filter(Boolean).map(line => { const colon = line.indexOf(":"); return colon > 0 ? `<li><strong>${e(line.slice(0,colon))}</strong><p>${e(line.slice(colon+1).trim())}</p></li>` : `<li><p>${e(line)}</p></li>`; }).join("")}</ol>
+      ${strategy.source ? `<p class="artist-strategy-source">${e(strategy.source)}</p>` : ""}
+    </section>`;
+  }
   function contactLink(type, value) {
     const label = String(value || "").trim();
     if (!label) return '<span class="artist-contact-empty">Not added</span>';
@@ -249,6 +284,11 @@
     const legacy = oldLegacy ? Array.from(oldLegacy.children).filter((node) => node.tagName !== "SUMMARY").map((node) => node.outerHTML).join("") : host.innerHTML;
     const legacyTemplate = document.createElement('template'); legacyTemplate.innerHTML = legacy;
     legacyTemplate.content.querySelectorAll('.client-roadmap').forEach(node => node.remove());
+    const strategy = artistStrategy(client);
+    if (strategy) {
+      const notes = legacyTemplate.content.querySelector(".detail-notes");
+      if (notes) notes.textContent = strategy.remainder;
+    }
     const clientDetails = legacyTemplate.innerHTML;
     const profile = data.entries.find((item) => item.kind === "profile") || {};
     const privatePhoto = data.entries.find(item => item.kind === "profile-photo")?.image;
@@ -263,7 +303,7 @@
     const files = state.documents.filter((item) => item.clientIds?.includes(client.id));
     const tickets = data.entries.filter((item) => item.kind === "tickets").sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt));
     if (data.tab === 0) {
-      panel.innerHTML = `${renderTeam(client, data)}${podcastListeningSection(client)}${typeof renderProjectSummary === "function" ? renderProjectSummary(client) : ""}<div class="artist-metrics">${metric("Open tasks", tasks.filter((t) => !isComplete(t)).length)}${metric("Linked events", events.length)}${metric("Shared files", state.documentsError && !state.documentsLoaded ? null : files.length)}</div><section class="artist-section"><h3>Current priority</h3><p>${e(getClientNextStep(client))}</p><div class="artist-section-head"><h3>Next actions</h3><button class="text-action" type="button" data-overview-roadmap>Open roadmap →</button></div>${tasks.filter(t => !isComplete(t)).slice(0,3).map(taskRow).join("") || empty("No open tasks. Add the next agreed action.")}</section>${typeof renderWriterProjects === "function" ? renderWriterProjects(client) : ""}`;
+      panel.innerHTML = `${renderArtistStrategy(strategy)}${renderTeam(client, data)}${podcastListeningSection(client)}${typeof renderProjectSummary === "function" ? renderProjectSummary(client) : ""}<div class="artist-metrics">${metric("Open tasks", tasks.filter((t) => !isComplete(t)).length)}${metric("Linked events", events.length)}${metric("Shared files", state.documentsError && !state.documentsLoaded ? null : files.length)}</div><section class="artist-section"><h3>Current priority</h3><p>${e(getClientNextStep(client))}</p><div class="artist-section-head"><h3>Next actions</h3><button class="text-action" type="button" data-overview-roadmap>Open roadmap →</button></div>${tasks.filter(t => !isComplete(t)).slice(0,3).map(taskRow).join("") || empty("No open tasks. Add the next agreed action.")}</section>${typeof renderWriterProjects === "function" ? renderWriterProjects(client) : ""}`;
     } else if (data.tab === 1) {
       const owners = [...new Set(tasks.map(t => t.owner || "Unassigned"))];
       panel.innerHTML = `${renderSetup(client, data)}<div class="artist-section-head"><h3>${showSetup(client) ? "Next actions" : "Client tasks"}</h3><button class="button button-primary" data-roadmap-add-task="${e(client.id)}">Add task</button></div><div class="artist-task-filters"><label>Owner<select data-task-owner><option value="">Everyone</option>${owners.map(owner => `<option ${data.taskOwner === owner ? "selected" : ""}>${e(owner)}</option>`).join("")}</select></label><label>Status<select data-task-status>${["Open", "All", "Done", "Waiting"].map(status => `<option ${status === (data.taskStatus || "Open") ? "selected" : ""}>${status}</option>`).join("")}</select></label></div><div data-artist-task-list>${tasks.filter(t => (!data.taskOwner || (t.owner || "Unassigned") === data.taskOwner) && ((data.taskStatus || "Open") === "All" || (data.taskStatus || "Open") === "Open" && !isComplete(t) || data.taskStatus === "Done" && isComplete(t) || data.taskStatus === "Waiting" && /waiting/i.test(t.status))).map(taskRow).join("") || empty("No tasks match these filters.")}</div>${showSetup(client) ? '<section class="artist-section"><h3>From the Plan</h3><p>Add plan items after the 12–18 month plan is agreed.</p></section>' : ""}`;
